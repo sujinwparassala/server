@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+{% load humanize %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cityvilla Real Estate{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* === LOADER STYLE === */
+        #loader {
+            position: fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        #loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* === NAVBAR === */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95) !important;
+        }
+
+        /* === PROPERTY CARD === */
+        .property-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+        .property-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        /* === PROFILE PROGRESS RING === */
+        .profile-progress {
+            position: relative;
+            width: 52px;
+            height: 52px;
+            cursor: pointer;
+        }
+        .profile-progress svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg);
+        }
+        .ring-bg {
+            fill: none;
+            stroke: #e5e7eb;
+            stroke-width: 4;
+        }
+        .ring-progress {
+            fill: none;
+            stroke: #0d6efd;
+            stroke-width: 4;
+            stroke-dasharray: 138;
+            transition: stroke-dashoffset 0.6s ease;
+        }
+        .profile-ring-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            padding: 10px;
+            min-width: 220px;
+        }
+        .dropdown-item i {
+            width: 18px;
+        }
+
+        /* === SOLD PROPERTY STYLE === */
+        .property-card.sold {
+            opacity: 0.6;
+            position: relative;
+        }
+        .property-card.sold::after {
+            content: "SOLD";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: red;
+            color: white;
+            padding: 3px 10px;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="spinner-border text-primary" role="status" style="width: 4rem; height:4rem;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+{% block content %}{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Hide loader when page fully loads
+    window.addEventListener('load', function() {
+        const loader = document.getElementById('loader');
+        if(loader){
+            loader.classList.add('hidden');
+            setTimeout(()=>{ loader.style.display = 'none'; },500);
+        }
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

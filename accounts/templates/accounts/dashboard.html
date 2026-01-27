@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ profile.full_name|default:"User" }} | Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="bg-white shadow-md p-4 mb-6">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+        <!-- LEFT : TITLE -->
+        <h1 class="text-2xl font-bold text-rose-600">
+            Cityvilla Matrimony <span class="text-gray-400 text-sm">Dashboard</span>
+        </h1>
+
+        <!-- RIGHT : ICONS -->
+        <div class="flex items-center gap-6 text-gray-600 text-xl">
+            <!-- HOME ICON -->
+            <a href="{% url 'index' %}" class="hover:text-rose-600" title="Home">
+                <i class="fas fa-home"></i>
+            </a>
+
+            <!-- NOTIFICATION ICON -->
+            <a href="#" class="hover:text-rose-600 relative" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="absolute -top-1 -right-1 bg-rose-500 w-2 h-2 rounded-full"></span>
+            </a>
+
+            <!-- LOGOUT -->
+            <a href="/logout/" class="hover:text-rose-600" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= PAGE CONTENT ================= -->
+<div class="max-w-7xl mx-auto p-4">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- ================= LEFT SIDE (LOGGED-IN USER) ================= -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col border">
+
+            <!-- USER PHOTO -->
+            <div class="h-80 bg-slate-100">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" class="w-full h-full object-cover">
+                {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-gray-300">
+                        <i class="fas fa-user text-7xl"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- USER DETAILS -->
+            <div class="p-8">
+                <h2 class="text-2xl font-bold mb-4">{{ profile.full_name }}</h2>
+                <p><b>DOB:</b> {{ profile.date_of_birth }}</p>
+                <p><b>Gender:</b> {{ profile.gender }}</p>
+                <p><b>Location:</b> {{ profile.district }}, {{ profile.state }}</p>
+
+                <a href="{% url 'edit_profile' %}" class="block mt-6 text-center bg-rose-600 text-white py-2 rounded-xl font-bold">
+                    Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RIGHT SIDE (OTHER PROFILES) ================= -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-3xl shadow-xl p-6 border">
+
+            <!-- 🔹 FILTER BAR -->
+            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <select name="state" class="border rounded-lg p-2">
+                    <option value="">State</option>
+                    {% for s in states %}
+                        <option value="{{ s }}" {% if request.GET.state == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="district" class="border rounded-lg p-2">
+                    <option value="">District</option>
+                    {% for d in districts %}
+                        <option value="{{ d }}" {% if request.GET.district == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="dob_year" class="border rounded-lg p-2">
+                    <option value="">DOB Year</option>
+                    {% for y in dob_years %}
+                        <option value="{{ y.year }}" {% if request.GET.dob_year == y.year|stringformat:"s" %}selected{% endif %}>
+                            {{ y.year }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="bg-rose-600 text-white rounded-lg font-bold">Filter</button>
+            </form>
+
+            <!-- ================= MATCH CARDS ================= -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for p in profiles %}
+                <div class="border rounded-2xl overflow-hidden hover:shadow-lg">
+
+                    <!-- PROFILE IMAGE (CLICKABLE) -->
+                    <div class="h-48 bg-gray-100">
+                        {% if p.photo %}
+                            <a href="{% url 'profile_detail' p.id %}">
+                                <img src="{{ p.photo.url }}" class="w-full h-full object-cover hover:opacity-90 transition">
+                            </a>
+                        {% else %}
+                            <a href="{% url 'profile_detail' p.id %}">
+                                <div class="w-full h-full flex items-center justify-center text-gray-300 hover:bg-gray-100 transition">
+                                    <i class="fas fa-user text-5xl"></i>
+                                </div>
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- PROFILE DETAILS -->
+                    <div class="p-4 space-y-1">
+                        <h4 class="font-bold text-lg">{{ p.full_name }}</h4>
+                        <p class="text-sm text-gray-600">
+                            <i class="fas fa-birthday-cake text-rose-500"></i>
+                            {{ p.date_of_birth }}
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            <i class="fas fa-map-marker-alt text-rose-500"></i>
+                            {{ p.district }}, {{ p.state }}
+                        </p>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No matches found</p>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</div>
+
+</body>
+</html>

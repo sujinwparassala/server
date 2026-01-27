@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile | Cityvilla</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body { background:#f8fafc; font-family:'Inter',sans-serif; }
+
+        .profile-box {
+            max-width: 850px;
+            margin: 60px auto;
+            background: white;
+            border-radius: 22px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,.06);
+        }
+
+        .field-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .field-row:last-child { border-bottom: none; }
+
+        .field-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .edit-btn {
+            cursor: pointer;
+            color: #4f46e5;
+            font-size: 0.9rem;
+        }
+
+        input, textarea {
+            border-radius: 12px !important;
+            padding: 12px !important;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg,#4f46e5,#6366f1);
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            color: white;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="profile-box">
+    <h3 class="fw-bold mb-4">
+        <i class="fa-solid fa-user"></i> My Profile
+    </h3>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- NAME -->
+        <div class="field-row">
+            <div class="w-100">
+                <div class="field-label">Full Name</div>
+                {{ form.full_name }}
+            </div>
+            <i class="fa-solid fa-pencil edit-btn" onclick="enableField('id_full_name')"></i>
+        </div>
+
+        <!-- MOBILE -->
+        <div class="field-row">
+            <div class="w-100">
+                <div class="field-label">Mobile Number</div>
+                {{ form.mobile }}
+            </div>
+            <i class="fa-solid fa-pencil edit-btn" onclick="enableField('id_mobile')"></i>
+        </div>
+
+        <!-- CITY -->
+        <div class="field-row">
+            <div class="w-100">
+                <div class="field-label">City</div>
+                {{ form.city }}
+            </div>
+            <i class="fa-solid fa-pencil edit-btn" onclick="enableField('id_city')"></i>
+        </div>
+
+        <!-- ADDRESS -->
+        <div class="field-row">
+            <div class="w-100">
+                <div class="field-label">Address</div>
+                {{ form.address }}
+            </div>
+            <i class="fa-solid fa-pencil edit-btn" onclick="enableField('id_address')"></i>
+        </div>
+
+        <!-- IMAGE -->
+        <div class="field-row">
+            <div class="w-100">
+                <div class="field-label">Profile Image</div>
+                {{ form.profile_image }}
+            </div>
+        </div>
+
+        <button type="submit" class="btn-save mt-4">
+            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+        </button>
+    </form>
+</div>
+
+<script>
+    // Disable all fields initially
+    document.querySelectorAll("input, textarea").forEach(el => el.disabled = true);
+
+    function enableField(id) {
+        const field = document.getElementById(id);
+        field.disabled = false;
+        field.focus();
+    }
+</script>
+
+</body>
+</html>

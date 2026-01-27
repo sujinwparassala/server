@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+{% load humanize %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Cityvilla Real Estate</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #4f46e5;
+            --success-green: #10b981;
+            --bg-body: #f8fafc;
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-body); color: #1e293b; }
+        
+        /* Navbar & Profile */
+        .navbar { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.9) !important; border-bottom: 1px solid #e2e8f0; }
+        .profile-container { position: relative; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; }
+        .progress-ring__circle { 
+            stroke-dasharray: 126; 
+            stroke-dashoffset: calc(126 - (126 * {{ completion|default:0 }}) / 100); 
+            transition: stroke-dashoffset 0.8s ease; 
+            stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%;
+        }
+        .profile-img-nav { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; z-index: 2; border: 2px solid white; }
+
+        /* Stats Cards */
+        .stat-card { background: white; border-radius: 20px; padding: 24px; border: 1px solid #e2e8f0; transition: transform 0.3s ease; }
+        .fw-800 { font-weight: 800; }
+
+        /* Property Grid */
+        .property-card { background: white; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; transition: 0.3s; height: 100%; position: relative; }
+        .property-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.06); }
+        .property-img { width: 100%; height: 180px; object-fit: cover; }
+        .status-badge { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 8px; font-size: 10px; font-weight: 800; z-index: 5; }
+
+        /* Modal / Popup */
+        .modal-content { border-radius: 24px; border: none; }
+        .detail-img { width: 100%; height: 300px; object-fit: cover; border-radius: 16px; }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-primary fs-4" href="{% url 'realestate_home' %}">
+            <i class="fas fa-city me-2"></i> Cityvilla
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <a href="{% url 'add_property' %}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm d-none d-md-block">
+                <i class="fas fa-plus me-2"></i>Post Property
+            </a>
+
+            <div class="dropdown">
+                <div class="profile-container dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;">
+                    <svg width="50" height="50">
+                        <circle class="progress-ring__circle" stroke="var(--primary-blue)" stroke-width="3" fill="transparent" r="20" cx="25" cy="25"/>
+                    </svg>
+                    {% if profile and profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}?v={% now 'U' %}" class="profile-img-nav" alt="User">
+                    {% else %}
+                        <img src="{% static 'realestate/default-user.png' %}" class="profile-img-nav" alt="Default">
+                    {% endif %}
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-3 p-3">
+                    <li><h6 class="dropdown-header fw-bold text-dark px-0">{{ request.user.username }}</h6></li>
+                    <li><hr class="dropdown-divider mx-n3"></li>
+                    <li><a class="dropdown-item rounded-3" href="{% url 'realestate_profile' %}"><i class="fas fa-user-circle me-2"></i>Edit Profile</a></li>
+                    <li><a class="dropdown-item rounded-3 text-danger" href="{% url 'realestate_logout' %}"><i class="fas fa-power-off me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="py-5">
+    <div class="container">
+        
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="stat-card border-start border-primary border-5 shadow-sm">
+                    <p class="text-muted small fw-bold mb-1">TOTAL LISTINGS</p>
+                    <h2 class="fw-800 mb-0">{{ total_count }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card border-start border-success border-5 shadow-sm">
+                    <p class="text-muted small fw-bold mb-1">PROPERTIES SOLD</p>
+                    <h2 class="fw-800 mb-0 text-success">{{ sold_count }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card border-start border-warning border-5 shadow-sm">
+                    <p class="text-muted small fw-bold mb-1">PROFILE SCORE</p>
+                    <h2 class="fw-800 mb-0 text-warning">{{ completion }}%</h2>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="fw-bold mb-4">Manage Listings</h4>
+        
+        <div class="row g-4">
+            {% for property in properties %}
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="property-card shadow-sm">
+                    <span class="status-badge {% if property.status|lower == 'available' %}bg-success{% else %}bg-danger{% endif %} text-white">
+                        {{ property.status|upper }}
+                    </span>
+
+                    <img src="{% if property.image %}{{ property.image.url }}{% else %}{% static 'realestate/sample.jpg' %}{% endif %}" class="property-img">
+                    
+                    <div class="p-3">
+                        <h6 class="fw-bold text-truncate mb-1">{{ property.title }}</h6>
+                        <p class="text-muted small mb-3 text-truncate"><i class="fas fa-map-marker-alt me-1"></i> {{ property.location }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="fw-bold text-primary">₹{{ property.price|intcomma }}</span>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-dark btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#propModal{{ property.id }}">View</button>
+                                
+                                <form action="{% url 'toggle_status' property.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-circle" title="Toggle Sold/Available">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="propModal{{ property.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content p-2">
+                        <div class="modal-header border-0 pb-0">
+                            <h5 class="modal-title fw-bold text-primary">{{ property.title }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <img src="{% if property.image %}{{ property.image.url }}{% else %}{% static 'realestate/sample.jpg' %}{% endif %}" class="detail-img mb-3 shadow-sm">
+                            <div class="row g-3">
+                                <div class="col-md-6"><p class="text-muted mb-0 small fw-bold">VALUATION</p><h4 class="fw-bold">₹{{ property.price|intcomma }}</h4></div>
+                                <div class="col-md-6 text-md-end"><span class="badge {% if property.status|lower == 'available' %}bg-success{% else %}bg-danger{% endif %} p-2 px-3 rounded-3 fs-6">{{ property.status|upper }}</span></div>
+                                <div class="col-12 mt-3">
+                                    <h6 class="fw-bold">Property Description</h6>
+                                    <p class="text-muted small">{{ property.description|default:"No description provided." }}</p>
+                                </div>
+                                <div class="col-4"><div class="p-2 bg-light rounded-3 text-center small"><strong>{{ property.bedrooms|default:"0" }}</strong> Beds</div></div>
+                                <div class="col-4"><div class="p-2 bg-light rounded-3 text-center small"><strong>{{ property.bathrooms|default:"0" }}</strong> Baths</div></div>
+                                <div class="col-4"><div class="p-2 bg-light rounded-3 text-center small"><strong>{{ property.area_sqft|default:"0" }}</strong> Sqft</div></div>
+                                
+                                <div class="col-12 border-top pt-3">
+                                    <p class="small mb-1"><strong>Location:</strong> {{ property.address }}</p>
+                                    <p class="small mb-0"><strong>Type:</strong> {{ property.get_property_type_display }} (For {{ property.get_transaction_type_display }})</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <a href="{% url 'edit_property' property.id %}" class="btn btn-primary rounded-pill px-4">Edit Listing</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No listings found.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        
+        <div class="text-center mt-5 mb-5">
+            {% if properties.has_next %}
+                <a href="?page={{ properties.next_page_number }}" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow">
+                    Load More Listings <i class="fas fa-chevron-down ms-2"></i>
+                </a>
+            {% elif total_count > 12 %}
+                <a href="?page=1" class="btn btn-outline-secondary rounded-pill px-5 py-3 fw-bold">
+                    <i class="fas fa-chevron-up ms-2"></i> Back to Page 1
+                </a>
+            {% endif %}
+            
+            <p class="mt-3 text-muted small">Showing Page {{ properties.number }} of {{ properties.paginator.num_pages }}</p>
+        </div>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

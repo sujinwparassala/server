@@ -1,0 +1,151 @@
+
+
+
+
+
+
+<!-- <form method="POST">
+    {% csrf_token %}
+    <input type="email" name="email" placeholder="Enter Email" required>
+    <button type="submit">Send OTP</button>
+</form> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Email OTP Login | CityVilla</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .otp-wrapper {
+            width: 100%;
+            padding: 20px;
+        }
+
+        .otp-card {
+            max-width: 420px;
+            margin: auto;
+            background: #ffffff;
+            padding: 36px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 900;
+            color: #4f46e5;
+            margin-bottom: 10px;
+        }
+
+        .otp-card h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .otp-card p {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        .otp-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #cbd5f5;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        .otp-input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .otp-btn {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .otp-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
+        }
+
+        .footer-text {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 480px) {
+            .otp-card {
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="otp-wrapper">
+    <div class="otp-card">
+        <div class="brand">CityVilla</div>
+        <h2>Email OTP Login</h2>
+        <p>Enter your registered email address to receive a one-time password</p>
+
+        <!-- ✅ NO BACKEND CHANGE -->
+        <form method="POST">
+            {% csrf_token %}
+            <input
+                type="email"
+                name="email"
+                class="otp-input"
+                placeholder="Enter your email address"
+                required
+            >
+            <button type="submit" class="otp-btn">
+                Send OTP
+            </button>
+        </form>
+
+        <div class="footer-text">
+            Secure login powered by CityVilla
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

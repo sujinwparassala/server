@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Property</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; }
+        .container { max-width: 800px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h3>Edit Property</h3>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label>Title</label>
+            <input type="text" class="form-control" name="title" value="{{ property.title }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Property Type</label>
+            <select class="form-select" name="property_type" required>
+                <option value="apartment" {% if property.property_type == 'apartment' %}selected{% endif %}>Apartment</option>
+                <option value="villa" {% if property.property_type == 'villa' %}selected{% endif %}>Villa</option>
+                <option value="plot" {% if property.property_type == 'plot' %}selected{% endif %}>Plot</option>
+                <option value="house" {% if property.property_type == 'house' %}selected{% endif %}>Independent House</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label>Transaction Type</label>
+            <select class="form-select" name="transaction_type" required>
+                <option value="sell" {% if property.transaction_type == 'sell' %}selected{% endif %}>Sell</option>
+                <option value="rent" {% if property.transaction_type == 'rent' %}selected{% endif %}>Rent</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label>Price</label>
+            <input type="number" class="form-control" name="price" value="{{ property.price }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Location</label>
+            <input type="text" class="form-control" name="location" value="{{ property.location }}">
+        </div>
+        <div class="mb-3">
+            <label>Address</label>
+            <textarea class="form-control" name="address">{{ property.address }}</textarea>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label>Bedrooms</label>
+                <input type="number" class="form-control" name="bedrooms" value="{{ property.bedrooms }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Bathrooms</label>
+                <input type="number" class="form-control" name="bathrooms" value="{{ property.bathrooms }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Area (sqft)</label>
+                <input type="number" class="form-control" name="area_sqft" value="{{ property.area_sqft }}">
+            </div>
+        </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" name="furnished" id="furnished" {% if property.furnished %}checked{% endif %}>
+            <label class="form-check-label" for="furnished">Furnished</label>
+        </div>
+        <div class="mb-3">
+            <label>Owner Name</label>
+            <input type="text" class="form-control" name="owner_name" value="{{ property.owner_name }}">
+        </div>
+        <div class="mb-3">
+            <label>Owner Phone</label>
+            <input type="text" class="form-control" name="owner_phone" value="{{ property.owner_phone }}">
+        </div>
+        <div class="mb-3">
+            <label>Owner Email</label>
+            <input type="email" class="form-control" name="owner_email" value="{{ property.owner_email }}">
+        </div>
+        <div class="mb-3">
+            <label>Status</label>
+            <select class="form-select" name="status">
+                <option value="available" {% if property.status == 'available' %}selected{% endif %}>Available</option>
+                <option value="sold" {% if property.status == 'sold' %}selected{% endif %}>Sold</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label>Property Image</label>
+            <input type="file" class="form-control" name="image">
+            {% if property.image %}
+            <img src="{{ property.image.url }}" class="img-thumbnail mt-2" width="150">
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Property</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f7f7f7;
+        padding-top: 70px; /* Space for fixed navbar */
+    }
+
+    /* Fixed Navbar */
+    nav.navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+    }
+
+    /* Red Background Section */
+    .red-section {
+        background-color: #521212;
+        padding: 80px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 70vh;
+        flex-wrap: wrap; /* responsive for mobile */
+        gap: 30px;
+    }
+
+    /* Centered Card Box */
+    .center-card {
+        background-color: white;
+        padding: 40px;
+        border-radius: 15px;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        text-align: center;
+        color: #333;
+        flex: 1;
+    }
+    .center-card img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin-bottom: 20px;
+    }
+
+    /* Bride Image */
+    .bride-img {
+        max-width: 400px;
+        width: 100%;
+        border-radius: 15px;
+        object-fit: cover;
+        flex: 1;
+    }
+
+    @media(max-width: 768px){
+        .red-section {
+            flex-direction: column;
+        }
+        .bride-img {
+            max-width: 80%;
+        }
+    }
+
+/* Sections Padding */
+.container.py-5 {
+    padding-top: 80px;
+    padding-bottom: 80px;
+}
+
+/* Section Headings */
+.container h3 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Section Paragraph */
+.container p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: white;
+}
+
+/* Buttons Styling */
+.container .btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+/* Hover effects for buttons */
+.container .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Section Images */
+.container img.img-fluid {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+/* Hover effect for images */
+.container img.img-fluid:hover {
+    transform: scale(1.05);
+}
+
+/* Alternate background for Expert Section */
+.bg-light {
+    background-color: #f9f9f9 !important;
+}
+
+/* Responsive adjustments for small screens */
+@media (max-width: 768px) {
+    .container.py-5 {
+        padding-top: 50px;
+        padding-bottom: 50px;
+    }
+    .container h3 {
+        font-size: 24px;
+    }
+    .container p {
+        font-size: 14px;
+    }
+    .container .btn {
+        font-size: 14px;
+        padding: 8px 16px;
+    }
+}
+/* Success Stories Section */
+.container.py-5 h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+}
+
+.card h5 {
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.card-text {
+    font-size: 14px;
+    color: #555;
+}
+
+.card img.card-img-top {
+    height: 250px;
+    object-fit: cover;
+    border-radius: 10px 10px 0 0;
+    transition: transform 0.3s ease;
+}
+
+.card:hover img {
+    transform: scale(1.05);
+}
+
+
+/* Footer Section */
+footer {
+    font-family: 'Poppins', sans-serif;
+    background-color: #521212; /* dark background */
+    color: #f1f1f1;
+}
+
+footer h5 {
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+footer a {
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: #ff4a4f;
+    text-decoration: none;
+}
+
+footer p {
+    font-size: 14px;
+    color: #ccc;
+}
+
+footer .bi {
+    vertical-align: middle;
+    margin-right: 5px;
+}

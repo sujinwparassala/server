@@ -22,20 +22,27 @@ from .views import index
 from django.urls import path, re_path, reverse_lazy
 from django.views.static import serve
 from django.contrib.auth import views as auth_views
+from django.contrib.auth import logout
+from . import views
 
 
-
-
-
+app_name = 'matrimony'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', index, name='index'),              # HOME PAGE (landing page)
-    path('profiles/', include('profiles.urls')),
-    path('signup/', include('signup.urls')),
-    path('accounts/', include('accounts.urls')),   # Change from '' to 'accounts/'
-    path('matrimony/', include('accounts.urls')),
-    path('real-estate/', include('realestate.urls')),
+    path('', index, name='home'),              # HOME PAGE (landing page)
+    #path('profiles/', include('profiles.urls')),
+    #path('matrimony/', include('profiles.urls')),
+    path('logout/', views.custom_logout_view, name='logout'),
+    
+    #path('matrimony/profiles/', include(('profiles.urls', 'profiles'), namespace='profiles')),
+    #path('signup/', include(('signup.urls', 'signup'), namespace='matrimony_signup')),
+    #path('accounts/', include('accounts.urls')),   # Change from '' to 'accounts/'
+    #path('matrimony/', include('accounts.urls')),
+    path('matrimony/', include(('accounts.urls', 'accounts'), namespace='matrimony')),
+    path('real-estate/', include(('realestate.urls', 'realestate'), namespace='realestate')),
+    path('admin/interest-report/', views.interest_report, name='interest_report'),
+
 
  
 

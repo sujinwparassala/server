@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat | Cityvilla Matrimony</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center">
+
+<div class="w-full max-w-3xl bg-white shadow-xl rounded-3xl overflow-hidden">
+
+    <!-- HEADER -->
+    <div class="flex items-center gap-4 px-6 py-4 bg-slate-900 text-white">
+        {% if receiver.photo %}
+            <img src="{{ receiver.photo.url }}" class="w-12 h-12 rounded-full object-cover">
+        {% else %}
+            <div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center">
+                <i class="fas fa-user"></i>
+            </div>
+        {% endif %}
+        <div>
+            <h2 class="font-bold">{{ receiver.full_name }}</h2>
+            <p class="text-xs text-slate-300">{{ receiver.district }}</p>
+        </div>
+    </div>
+
+    <!-- CHAT BODY -->
+    <div class="h-[400px] overflow-y-auto p-6 space-y-4 bg-slate-50">
+
+        {% for msg in messages %}
+            {% if msg.sender == request.user %}
+                <!-- SENT -->
+                <div class="flex justify-end">
+                    <div class="bg-rose-600 text-white px-4 py-2 rounded-2xl max-w-xs">
+                        <p class="text-sm">{{ msg.content }}</p>
+                        <p class="text-[10px] text-right opacity-70 mt-1">
+                            {{ msg.timestamp|time:"H:i" }}
+                        </p>
+                    </div>
+                </div>
+            {% else %}
+                <!-- RECEIVED -->
+                <div class="flex justify-start">
+                    <div class="bg-white border px-4 py-2 rounded-2xl max-w-xs shadow-sm">
+                        <p class="text-sm">{{ msg.content }}</p>
+                        <p class="text-[10px] text-slate-400 mt-1">
+                            {{ msg.timestamp|time:"H:i" }}
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        {% empty %}
+            <p class="text-center text-slate-400 text-sm mt-10">
+                No messages yet. Start the conversation 👋
+            </p>
+        {% endfor %}
+
+    </div>
+
+    <!-- MESSAGE INPUT -->
+    <form method="POST" class="flex items-center gap-3 p-4 border-t bg-white">
+        {% csrf_token %}
+        <input
+            type="text"
+            name="message"
+            placeholder="Type your message..."
+            class="flex-1 px-4 py-3 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-rose-500"
+            required
+        >
+        <button
+            type="submit"
+            class="w-12 h-12 bg-rose-600 text-white rounded-2xl flex items-center justify-center hover:bg-slate-900 transition"
+        >
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </form>
+
+</div>
+
+</body>
+</html>

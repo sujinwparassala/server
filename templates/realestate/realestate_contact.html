@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact Us | CityVilla Executive</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #f0f9ff;
+            --slate: #0f172a;
+            --slate-light: #64748b;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at top right, #f8fafc, #eff6ff); 
+            color: var(--slate); 
+            min-height: 100vh;
+        }
+
+        /* Nav Refinement */
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            background: var(--glass);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        /* Card Refinement */
+        .contact-card {
+            border-radius: 28px;
+            background: white;
+            border: 1px solid rgba(241, 245, 249, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .contact-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08); 
+            border-color: var(--primary);
+        }
+
+        /* Icon Refinement */
+        .icon-box {
+            width: 54px; height: 54px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 16px; font-size: 1.3rem; margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .bg-loc { background: #ecfdf5; color: #10b981; }
+        .bg-phn { background: #fff7ed; color: #f59e0b; }
+        .bg-eml { background: #eef2ff; color: #6366f1; }
+
+        /* Form Refinement */
+        .form-label {
+            margin-left: 4px;
+            color: var(--slate);
+            letter-spacing: -0.01em;
+        }
+        .form-control, .form-select {
+            border-radius: 14px; padding: 14px 18px;
+            border: 1.5px solid #f1f5f9; font-size: 0.95rem;
+            background-color: #f8fafc;
+            transition: 0.2s ease-in-out;
+        }
+        .form-control:focus {
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+            border-color: var(--primary);
+        }
+
+        /* Button Refinement */
+        .btn-send {
+            background: var(--primary); color: white;
+            padding: 16px; border-radius: 16px;
+            font-weight: 700; border: none; 
+            letter-spacing: 0.02em;
+            transition: all 0.3s;
+        }
+        .btn-send:hover { 
+            background: var(--primary-dark); 
+            transform: scale(1.01);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Inquiry History Highlight */
+        .history-box {
+            background: linear-gradient(to right, #f8fafc, #ffffff);
+            border-left: 5px solid var(--primary);
+            border-radius: 16px;
+        }
+
+        .map-wrapper {
+            border-radius: 32px; overflow: hidden;
+            border: 10px solid white; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="glass-nav py-3 mb-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="fw-800 text-primary fs-3 text-decoration-none d-flex align-items-center" href="{% url 'realestate:realestate_home' %}">
+            <i class="fas fa-house-chimney-window me-3"></i>Cityvilla
+        </a>
+        <div class="d-flex gap-4">
+            <a href="{% url 'realestate:realestate_home' %}" class="text-decoration-none fw-600 text-dark opacity-75 hover-opacity-100">Home</a>
+            <a href="#" class="text-decoration-none fw-700 text-primary">Contact</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row g-5">
+        
+        <div class="col-lg-4">
+            <div class="mb-5">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3 fw-700">REACH OUT</span>
+                <h2 class="fw-800 mb-3" style="font-size: 2.5rem; letter-spacing: -0.03em;">Get in <span class="text-primary">Touch.</span></h2>
+                <p class="text-muted leading-relaxed">Experience a seamless property journey in Kerala. Our executive team typically responds within 2 business hours.</p>
+            </div>
+
+            <div class="contact-card p-4 mb-4">
+                <div class="icon-box bg-loc"><i class="fas fa-map-location-dot"></i></div>
+                <h6 class="fw-bold mb-1 text-slate">Corporate Office</h6>
+                <p class="text-slate-light small mb-0">Parassala, Thiruvananthapuram,<br>Kerala, PIN 695502</p>
+            </div>
+
+            <div class="contact-card p-4 mb-4">
+                <div class="icon-box bg-phn"><i class="fas fa-phone-volume"></i></div>
+                <h6 class="fw-bold mb-1 text-slate">Direct Concierge</h6>
+                <p class="text-slate-light small mb-0">+91 89074 35800</p>
+            </div>
+
+            <div class="contact-card p-4">
+                <div class="icon-box bg-eml"><i class="fas fa-envelope-open-text"></i></div>
+                <h6 class="fw-bold mb-1 text-slate">Official Correspondence</h6>
+                <p class="text-slate-light small mb-0">cityvilla.tvm@gmail.com</p>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="contact-card p-4 p-md-5 border-0">
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                            <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %} me-2"></i>
+                            <span class="fw-600">{{ message }}</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if last_inquiry %}
+                <div class="history-box p-4 mb-5 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary px-2 py-1 rounded-2 fw-800" style="font-size: 0.6rem;">PRIOR INQUIRY: {{ last_inquiry.subject|upper }}</span>
+                        <small class="text-muted fw-500"><i class="far fa-clock me-1"></i>{{ last_inquiry.created_at|date:"d M Y" }}</small>
+                    </div>
+                    <p class="mb-0 text-dark fw-500 small" style="line-height: 1.6;">"{{ last_inquiry.message }}"</p>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %} 
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-800 text-uppercase opacity-75">Full Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-800 text-uppercase opacity-75">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-800 text-uppercase opacity-75">Mobile Number</label>
+                            <input type="text" name="mobile_number" class="form-control" placeholder="+91 00000 00000" required>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label small fw-800 text-uppercase opacity-75">Subject of Interest</label>
+                            <select name="subject" class="form-select" required>
+                                <option value="" selected disabled>Select an option...</option>
+                                <option value="Property Inquiry">Property Portfolio Inquiry</option>
+                                <option value="Site Visit Request">Schedule Private Site Visit</option>
+                                <option value="Selling my Property">List My Property</option>
+                                <option value="Other">General Executive Inquiry</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-800 text-uppercase opacity-75">Message</label>
+                            <textarea name="message" class="form-control" rows="5" placeholder="Please provide specific details..." required></textarea>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-send w-100">
+                                Send Message <i class="fas fa-paper-plane ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-12 mt-5">
+            <div class="map-wrapper">
+                <iframe 
+                    width="100%" 
+                    height="450" 
+                    frameborder="0" 
+                    style="filter: grayscale(0.2) contrast(1.1);"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15797.108423403167!2d77.1437645!3d8.2755555!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05a9689f0747bb%3A0x6a0945a0b59b1a5e!2sParassala%2C%20Kerala!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin">
+                </iframe>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer class="text-center py-5">
+    <div class="container">
+        <hr class="mb-4 opacity-10">
+        <p class="text-muted small fw-500">© 2026 CityVilla Executive Real Estate. All Rights Reserved. <br>
+        <span class="opacity-50">Authorized Real Estate Agency, Government of Kerala.</span></p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@ import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 #BASE_DIR2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEMPLATE_DIR = os.path.join(BASE_DIR,'template')
+TEMPLATE_DIR = os.path.join(BASE_DIR,'templates')
 STATIC_2 = os.path.join(BASE_DIR,'static')
 
 
@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'profiles','signup','accounts',
     'realestate','django.contrib.humanize',
+    
+    
     
     
     
@@ -171,20 +173,31 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_SSL_REDIRECT = False  # Set True if you have SSL
 X_FRAME_OPTIONS = 'DENY'
 
-#LOGIN_URL = '/real-estate/signin/'
-# LOGIN_REDIRECT_URL = '/'
-# LOGOUT_REDIRECT_URL = '/signin/'
+LOGIN_URL = 'matrimony:login'
+LOGIN_REDIRECT_URL = 'matrimony:dashboard'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     )
 }
+# This sends the user to the Matrimony login page after logging out
 
-# 3. Optional: Customize JWT settings (Token lifetime)
-# from datetime import timedelta
-# SIMPLE_JWT = {
-#     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
-#     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
-#     'AUTH_HEADER_TYPES': ('Bearer',),
-# }
+
+# Session will expire when browser is closed
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+# Default: keep session active for 2 weeks
+SESSION_COOKIE_AGE = 1209600  # 2 weeks in seconds
+
+# Optional: Refresh session expiry on each request
+SESSION_SAVE_EVERY_REQUEST = True
+
+
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+    }
+}

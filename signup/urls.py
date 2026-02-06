@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.urls import path
 from .views import signup_view
-
+app_name = 'matrimony_signup'
 urlpatterns = [
     path('', signup_view, name='signup'),
     path('register/', signup_view, name='signup'),

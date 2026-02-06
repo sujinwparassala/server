@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}{% load humanize %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Dashboard | Cityvilla</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 380px;
+            --primary-hex: #2563eb;
+            --navbar-height: 75px;
+            --bg-soft: #f8fafc;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-soft); 
+            color: #0f172a;
+        }
+
+        /* --- NAVBAR --- */
+        .dashboard-nav {
+            height: var(--navbar-height);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid #e2e8f0;
+            position: fixed;
+            top: 0; right: 0; left: 0;
+            z-index: 1100;
+            padding: 0 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-hex); }
+
+        /* --- SIDEBAR --- */
+        .control-sidebar {
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--navbar-height));
+            position: fixed;
+            left: 0; top: var(--navbar-height);
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 2rem;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .listing-viewport {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            padding: 2.5rem;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* --- FILTER BAR --- */
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* --- CARDS --- */
+        .discovery-card {
+            background: white;
+            border-radius: 24px;
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            height: 100%;
+            transition: 0.3s;
+        }
+        .discovery-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+
+        .specs-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .spec-item { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+        .spec-item i { color: var(--primary-hex); margin-right: 3px; }
+
+        .engagement-row {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .fw-800 { font-weight: 800; }
+
+        /* --- PAGINATION --- */
+        .pagination .page-link {
+            color: #64748b;
+            border: none;
+            margin: 0 3px;
+            border-radius: 10px !important;
+            font-weight: 600;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-hex);
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        @media (max-width: 1200px) {
+            .control-sidebar { transform: translateX(-100%); }
+            .control-sidebar.active { transform: translateX(0); width: 100%; }
+            .listing-viewport { margin-left: 0; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="dashboard-nav d-flex align-items-center justify-content-between shadow-sm">
+        <div class="d-flex align-items-center gap-4">
+            <button class="btn btn-light d-xl-none" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h4 class="fw-800 mb-0 text-primary">CITYVILLA</h4>
+            <div class="nav-links d-none d-lg-flex gap-4 ms-4">
+                <a href="{% url 'realestate:realestate_home' %}">Home</a>
+                <a href="#" class="active">Dashboard</a>
+            </div>
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+            <div class="dropdown">
+                <div class="d-flex align-items-center gap-3" data-bs-toggle="dropdown" style="cursor: pointer;">
+                    <div class="text-end d-none d-sm-block">
+                        <p class="mb-0 fw-800 small">{{ request.user.username }}</p>
+                        <small class="text-muted" style="font-size: 10px;">{{ request.user.email }}</small>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name={{ request.user.username }}&background=2563eb&color=fff" class="rounded-pill" width="40">
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 p-2" style="border-radius: 15px;">
+                    <li><a class="dropdown-item rounded-3" href="{% url 'realestate:signin' %}">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <aside class="control-sidebar shadow-sm" id="sidebar">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-800 mb-0">My Listings</h5>
+            <a href="{% url 'realestate:add_property' %}" class="btn btn-sm btn-primary rounded-pill px-3">+ Add New</a>
+        </div>
+
+        <div class="row g-2 mb-4">
+            <div class="col-4 text-center p-2 bg-light rounded-3">
+                <small class="text-muted d-block" style="font-size: 10px;">VIEWS</small>
+                <span class="fw-bold">{{ total_views|default:0 }}</span>
+            </div>
+            <div class="col-4 text-center p-2 bg-light rounded-3">
+                <small class="text-muted d-block" style="font-size: 10px;">ACTIVE</small>
+                <span class="fw-bold text-success">{{ active_count|default:0 }}</span>
+            </div>
+            <div class="col-4 text-center p-2 bg-light rounded-3">
+                <small class="text-muted d-block" style="font-size: 10px;">SOLD</small>
+                <span class="fw-bold text-danger">{{ sold_count|default:0 }}</span>
+            </div>
+        </div>
+
+        <div class="asset-list">
+            {% for item in my_properties %}
+            <div class="p-3 mb-2 bg-white border rounded-4 d-flex align-items-center gap-3">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="rounded-3" style="width: 50px; height: 50px; object-fit: cover;">
+                {% endif %}
+                <div class="flex-grow-1 min-w-0">
+                    <h6 class="fw-bold mb-0 text-truncate" style="font-size: 0.85rem;">{{ item.title }}</h6>
+                    <div class="d-flex justify-content-between mt-1 align-items-center">
+                        <span class="badge {% if item.status|lower == 'sold' %}bg-danger-subtle text-danger{% else %}bg-success-subtle text-success{% endif %}" style="font-size: 9px;">
+                            {{ item.status|upper }}
+                        </span>
+                        <a href="{% url 'realestate:edit_property' item.id %}" class="text-primary small fw-bold text-decoration-none">Manage</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small text-center mt-4">No listings found.</p>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <main class="listing-viewport">
+        <div class="mb-4">
+            <h2 class="fw-800 mb-1">Market Discovery</h2>
+            <p class="text-muted">Filtering <strong>{{ total_count|default:0 }}</strong> available properties.</p>
+        </div>
+
+        <div class="filter-section">
+            <form method="GET" action="{% url 'realestate:dashboard' %}" class="row g-3">
+                <div class="col-lg-3">
+                    <label class="small fw-bold mb-1">Search Keywords</label>
+                    <input type="text" name="q" value="{{ filters.q|default:'' }}" class="form-control" placeholder="Property name...">
+                </div>
+                <div class="col-lg-3">
+                    <label class="small fw-bold mb-1">Location</label>
+                    <input type="text" name="location" value="{{ filters.location|default:'' }}" class="form-control" placeholder="City or District...">
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold mb-1">Property Type</label>
+                    <select name="type" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="house" {% if filters.type == 'house' %}selected{% endif %}>House/Villa</option>
+                        <option value="land" {% if filters.type == 'land' %}selected{% endif %}>Land/Plot</option>
+                        <option value="apartment" {% if filters.type == 'apartment' %}selected{% endif %}>Apartment</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold mb-1">Price Range</label>
+                    <select name="price" class="form-select">
+                        <option value="">Any Price</option>
+                        <option value="0-50" {% if filters.price == '0-50' %}selected{% endif %}>Under 50L</option>
+                        <option value="50-100" {% if filters.price == '50-100' %}selected{% endif %}>50L - 1Cr</option>
+                        <option value="100+" {% if filters.price == '100+' %}selected{% endif %}>1Cr +</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary fw-bold w-100 py-2">Apply</button>
+                    <a href="{% url 'realestate:dashboard' %}" class="btn btn-light py-2"><i class="fas fa-undo"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            {% for property in properties %}
+            <div class="col-md-6 col-lg-6 col-xl-4">
+                <div class="discovery-card">
+                    <div class="position-relative overflow-hidden" style="height: 220px;">
+                        {% if property.status|lower == 'sold' %}
+                        <div class="sold-overlay"><div class="sold-label">SOLD</div></div>
+                        {% endif %}
+                        
+                        {% if property.image %}
+                        <img src="{{ property.image.url }}" class="w-100 h-100 object-fit-cover">
+                        {% endif %}
+                        <div class="position-absolute bottom-0 start-0 p-3 bg-gradient-dark w-100">
+                            <span class="badge bg-primary px-3 py-2 fw-bold shadow">₹{{ property.price|intcomma }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <h5 class="fw-800 text-truncate mb-1">{{ property.title }}</h5>
+                        <p class="text-muted small mb-3"><i class="fas fa-location-dot me-1 text-primary"></i> {{ property.location }}</p>
+                        
+                        <div class="specs-row">
+                            <div class="spec-item"><i class="fas fa-bed"></i> {{ property.bedrooms|default:0 }}</div>
+                            <div class="spec-item"><i class="fas fa-bath"></i> {{ property.bathrooms|default:0 }}</div>
+                            <div class="spec-item"><i class="fas fa-maximize"></i> {{ property.sqft|default:0 }} <small>sqft</small></div>
+                        </div>
+
+                        <div class="engagement-row mb-3">
+                            <div class="d-flex gap-3">
+                                <span class="text-success small fw-bold"><i class="fas fa-thumbs-up me-1"></i> {{ property.likes|default:0 }}</span>
+                                <span class="text-danger small fw-bold"><i class="fas fa-thumbs-down me-1"></i> {{ property.dislikes|default:0 }}</span>
+                            </div>
+                            <span class="text-muted small fw-600"><i class="fas fa-eye me-1"></i> {{ property.views_count|default:0 }}</span>
+                        </div>
+
+                        <div class="d-grid">
+                            <a href="{% url 'realestate:property_detail' property.id %}" class="btn btn-dark fw-bold rounded-3 py-2">View Full Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <h5 class="text-muted">No properties found matching your criteria.</h5>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if properties.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination">
+                {% if properties.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link shadow-sm mx-1" href="?page={{ properties.previous_page_number }}{% if filters.q %}&q={{ filters.q }}{% endif %}{% if filters.location %}&location={{ filters.location }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.price %}&price={{ filters.price }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for i in properties.paginator.page_range %}
+                    {% if properties.number == i %}
+                        <li class="page-item active"><span class="page-link shadow-sm mx-1">{{ i }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link shadow-sm mx-1" href="?page={{ i }}{% if filters.q %}&q={{ filters.q }}{% endif %}{% if filters.location %}&location={{ filters.location }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.price %}&price={{ filters.price }}{% endif %}">
+                                {{ i }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if properties.has_next %}
+                    <li class="page-item">
+                        <a class="page-link shadow-sm mx-1" href="?page={{ properties.next_page_number }}{% if filters.q %}&q={{ filters.q }}{% endif %}{% if filters.location %}&location={{ filters.location }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.price %}&price={{ filters.price }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('sidebarToggle').addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('active');
+        });
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth < 1200 && !sidebar.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

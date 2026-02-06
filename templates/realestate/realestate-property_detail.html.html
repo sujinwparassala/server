@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}{% load humanize %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ property.title }} | Cityvilla Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .detail-header { background: white; border-bottom: 1px solid #e2e8f0; padding: 2rem 0; }
+        .main-img { width: 100%; height: 500px; object-fit: cover; border-radius: 24px; }
+        .thumb-img { width: 100%; height: 120px; object-fit: cover; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        .thumb-img:hover { opacity: 0.8; transform: scale(1.05); }
+        .price-hero { font-size: 2.5rem; font-weight: 800; color: #2563eb; }
+        .feature-box { background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; text-align: center; }
+        .sold-banner { background: #ef4444; color: white; padding: 10px; border-radius: 12px; text-align: center; font-weight: 800; margin-bottom: 2rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-light bg-white border-bottom py-3">
+        <div class="container">
+            <a class="navbar-brand fw-800 text-primary" href="{% url 'realestate:dashboard' %}">
+                <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        {% if property.status|lower == 'sold' %}
+            <div class="sold-banner shadow-sm">
+                <i class="fas fa-hand-holding-usd me-2"></i> THIS PROPERTY HAS BEEN SOLD
+            </div>
+        {% endif %}
+
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="position-relative">
+                    {% if property.image %}
+                        <img src="{{ property.image.url }}" class="main-img shadow-lg mb-4" id="view-master">
+                    {% endif %}
+                </div>
+                
+                <div class="row g-3">
+                    {% if property.image2 %}<div class="col-3"><img src="{{ property.image2.url }}" class="thumb-img" onclick="swap(this.src)"></div>{% endif %}
+                    {% if property.image3 %}<div class="col-3"><img src="{{ property.image3.url }}" class="thumb-img" onclick="swap(this.src)"></div>{% endif %}
+                    {% if property.image4 %}<div class="col-3"><img src="{{ property.image4.url }}" class="thumb-img" onclick="swap(this.src)"></div>{% endif %}
+                    {% if property.image5 %}<div class="col-3"><img src="{{ property.image5.url }}" class="thumb-img" onclick="swap(this.src)"></div>{% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="bg-white p-4 rounded-4 shadow-sm border">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 mb-2">{{ property.property_type|upper }}</span>
+                    <h1 class="fw-800 h2 mb-3">{{ property.title }}</h1>
+                    <p class="text-muted"><i class="fas fa-map-marker-alt text-danger"></i> {{ property.location }}</p>
+                    <hr>
+                    <p class="text-muted small mb-1">Listed Price</p>
+                    <div class="price-hero mb-4">₹{{ property.price|intcomma }}</div>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <div class="feature-box">
+                                <i class="fas fa-bed text-primary mb-2"></i>
+                                <div class="fw-bold">{{ property.bedrooms }}</div>
+                                <small class="text-muted">Beds</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="feature-box">
+                                <i class="fas fa-bath text-primary mb-2"></i>
+                                <div class="fw-bold">{{ property.bathrooms }}</div>
+                                <small class="text-muted">Baths</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        {% if property.owner_email == request.user.email %}
+                            <a href="{% url 'realestate:edit_property' property.id %}" class="btn btn-primary btn-lg rounded-pill fw-bold">Edit Listing</a>
+                        {% else %}
+                            <button class="btn btn-dark btn-lg rounded-pill fw-bold">Contact Owner</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4 p-4 bg-light rounded-4 border border-dashed">
+                    <h6 class="fw-bold">Owner Information</h6>
+                    <div class="d-flex align-items-center mt-3">
+                        <div class="bg-white rounded-circle p-2 shadow-sm me-3"><i class="fas fa-user-tie"></i></div>
+                        <div>
+                            <div class="fw-bold">{{ property.owner_name|default:"Cityvilla Agent" }}</div>
+                            <small class="text-muted">{{ property.owner_email }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-lg-8">
+                <h4 class="fw-800 mb-4">Description</h4>
+                <div class="bg-white p-4 rounded-4 border shadow-sm">
+                    <p class="text-muted lead">{{ property.description|default:"No description provided for this luxury property." }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function swap(src) {
+            document.getElementById('view-master').src = src;
+        }
+    </script>
+</body>
+</html>

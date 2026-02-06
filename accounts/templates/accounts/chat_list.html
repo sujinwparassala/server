@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | Cityvilla</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <nav class="bg-white shadow-sm p-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-rose-600 flex items-center">
+                <a href="{% url 'matrimony:dashboard' %}" class="mr-4 text-gray-400"><i class="fas fa-arrow-left"></i></a>
+                Inbox
+            </h1>
+            <a href="{% url 'matrimony:dashboard' %}" class="text-gray-500 hover:text-rose-600"><i class="fas fa-home text-xl"></i></a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto mt-6 px-4">
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex h-[600px]">
+            
+            <div class="w-full md:w-1/3 border-r bg-slate-50 flex flex-col">
+                <div class="p-4 bg-white border-b font-bold text-gray-700">Recent Chats</div>
+                
+                <div class="flex-1 overflow-y-auto">
+                    {% if conversations %}
+                        {% for chat in conversations %}
+                        <a href="?chat_with={{ chat.other_user.id }}" class="flex items-center gap-3 p-4 hover:bg-white border-b border-gray-100 {% if active_chat_user.id == chat.other_user.id %}bg-white border-l-4 border-l-rose-500{% endif %}">
+                            <div class="relative">
+                                {% if chat.other_user.photo %}
+                                    <img src="{{ chat.other_user.photo.url }}" class="w-12 h-12 rounded-full object-cover">
+                                {% else %}
+                                    <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-user"></i></div>
+                                {% endif %}
+                                {% if chat.other_user.is_online %}<span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>{% endif %}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-gray-800 text-sm truncate">{{ chat.other_user.full_name }}</h4>
+                                <p class="text-xs text-gray-500 truncate">{{ chat.last_message_text }}</p>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="flex flex-col items-center justify-center h-full p-10 text-center text-gray-400">
+                            <i class="fas fa-comment-slash text-4xl mb-4 opacity-20"></i>
+                            <p class="text-sm font-medium">No messages found</p>
+                            <a href="{% url 'matrimony:dashboard' %}" class="text-rose-500 text-xs mt-2 underline">Find a Match</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="hidden md:flex flex-1 flex-col bg-white">
+                {% if active_chat_user %}
+                    <div class="p-4 border-b flex items-center gap-3">
+                        <img src="{{ active_chat_user.photo.url }}" class="w-10 h-10 rounded-full object-cover">
+                        <h3 class="font-bold text-gray-800">{{ active_chat_user.full_name }}</h3>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/30" id="chat-box">
+                        {% for msg in messages %}
+                        <div class="flex {% if msg.sender == request.user %}justify-end{% else %}justify-start{% endif %}">
+                            <div class="max-w-[75%] px-4 py-2 rounded-2xl text-sm {% if msg.sender == request.user %}bg-rose-600 text-white rounded-tr-none{% else %}bg-white border text-gray-800 rounded-tl-none{% endif %}">
+                                {{ msg.content }}
+                                <div class="text-[9px] mt-1 opacity-70 text-right">{{ msg.timestamp|date:"H:i" }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <form method="POST" action="{% url 'matrimony:send_message' active_chat_user.id %}" class="p-4 border-t flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="message" placeholder="Type message..." class="flex-1 bg-gray-100 rounded-xl px-4 py-2 outline-none focus:ring-1 focus:ring-rose-500">
+                        <button class="bg-rose-600 text-white px-5 rounded-xl"><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                {% else %}
+                    <div class="flex-1 flex flex-col items-center justify-center text-gray-300">
+                        <i class="fas fa-paper-plane text-5xl mb-4"></i>
+                        <p>Select a chat to start messaging</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const box = document.getElementById('chat-box');
+        if(box) box.scrollTop = box.scrollHeight;
+    </script>
+</body>
+</html>

@@ -19,7 +19,7 @@ from django.urls import path
 from realestate import views
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
-
+app_name = 'realestate'
 urlpatterns = [
     #path('admin/', admin.site.urls),
     path('', views.place,name='realestate_home'),
@@ -32,13 +32,16 @@ urlpatterns = [
     path('add/', views.add_property, name='add_property'),
     path('edit/<int:id>/', views.edit_property, name='edit_property'),
     path('logout/', views.realestate_logout, name='realestate_logout'),
-    path('contact/', views.contact, name='realestate_contact'),
+    path('contact/', views.contact_view, name='contact'),
     path('plan/',views.building_plan, name='building_plan'),
     #path('profile/', views.realestate_profile, name='realestate_profile'),
     path("dashboard/realestate_profile/", views.realestate_profile, name="realestate_profile"),
     path('toggle-status/<int:id>/', views.toggle_property_status, name='toggle_status'),
     path('otp-request/', views.otp_request, name='otp_request'),
     path('otp-verify/<str:identifier>/', views.otp_verify, name='otp_verify'),
+    path('inventory-report/', views.property_report, name='property_report'),
+    path('property/<int:pk>/vote/<str:vote_type>/', views.property_vote, name='property_vote'),
+    
     
     
    

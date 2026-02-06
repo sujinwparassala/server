@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | {{ profile.full_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen pb-10">
+
+    <nav class="bg-white shadow-md p-4 mb-8 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-rose-600">Matrimony <span class="text-gray-400">Settings</span></h1>
+            <a href="{% url 'matrimony:dashboard' %}" class="text-gray-500 hover:text-rose-600 font-medium text-sm">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4">
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+            <div class="bg-rose-600 p-8 text-white">
+                <h2 class="text-2xl font-bold">Edit Your Profile</h2>
+                <p class="text-rose-100 text-sm mt-1">Updates are reflected immediately on your dashboard.</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="p-8 lg:p-12">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <div class="md:col-span-2 border-b pb-2">
+                        <h3 class="text-rose-600 font-bold uppercase text-xs tracking-widest">Basic Information</h3>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Full Name</label>
+                        <input type="text" name="full_name" value="{{ profile.full_name }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Bio / About Me</label>
+                        <textarea name="bio" rows="4" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none" placeholder="Describe your personality...">{{ profile.bio }}</textarea>
+                    </div>
+
+                    <div class="md:col-span-2 border-b pb-2 mt-4">
+                        <h3 class="text-rose-600 font-bold uppercase text-xs tracking-widest">Personal & Social Details</h3>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Religion</label>
+                        <input type="text" name="religion" value="{{ profile.religion }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Caste</label>
+                        <input type="text" name="caste" value="{{ profile.caste }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Height (cm)</label>
+                        <input type="number" name="height_cm" value="{{ profile.height_cm }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Date of Birth</label>
+                        <input type="date" name="date_of_birth" value="{{ profile.date_of_birth|date:'Y-m-d' }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div class="md:col-span-2 border-b pb-2 mt-4">
+                        <h3 class="text-rose-600 font-bold uppercase text-xs tracking-widest">Education & Career</h3>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Education / Qualification</label>
+                        <input type="text" name="education" value="{{ profile.education }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Profession</label>
+                        <input type="text" name="profession" value="{{ profile.profession }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div class="md:col-span-2 border-b pb-2 mt-4">
+                        <h3 class="text-rose-600 font-bold uppercase text-xs tracking-widest">Contact & Location</h3>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Mobile Number</label>
+                        <input type="text" name="mobile" value="{{ profile.mobile }}" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">District</label>
+                        <select name="district" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none">
+                            <option value="Alappuzha" {% if profile.district == "Alappuzha" %}selected{% endif %}>Alappuzha</option>
+                            <option value="Ernakulam" {% if profile.district == "Ernakulam" %}selected{% endif %}>Ernakulam</option>
+                            <option value="Idukki" {% if profile.district == "Idukki" %}selected{% endif %}>Idukki</option>
+                            <option value="Kannur" {% if profile.district == "Kannur" %}selected{% endif %}>Kannur</option>
+                            <option value="Kasaragod" {% if profile.district == "Kasaragod" %}selected{% endif %}>Kasaragod</option>
+                            <option value="Kollam" {% if profile.district == "Kollam" %}selected{% endif %}>Kollam</option>
+                            <option value="Kottayam" {% if profile.district == "Kottayam" %}selected{% endif %}>Kottayam</option>
+                            <option value="Kozhikode" {% if profile.district == "Kozhikode" %}selected{% endif %}>Kozhikode</option>
+                            <option value="Malappuram" {% if profile.district == "Malappuram" %}selected{% endif %}>Malappuram</option>
+                            <option value="Palakkad" {% if profile.district == "Palakkad" %}selected{% endif %}>Palakkad</option>
+                            <option value="Pathanamthitta" {% if profile.district == "Pathanamthitta" %}selected{% endif %}>Pathanamthitta</option>
+                            <option value="Thiruvananthapuram" {% if profile.district == "Thiruvananthapuram" %}selected{% endif %}>Thiruvananthapuram</option>
+                            <option value="Thrissur" {% if profile.district == "Thrissur" %}selected{% endif %}>Thrissur</option>
+                            <option value="Wayanad" {% if profile.district == "Wayanad" %}selected{% endif %}>Wayanad</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-2 mt-4">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Profile Photo</label>
+                        <div class="flex items-center gap-6 p-6 bg-rose-50/30 border border-dashed border-rose-200 rounded-2xl">
+                            {% if profile.photo %}
+                                <img src="{{ profile.photo.url }}" class="w-20 h-20 rounded-2xl object-cover shadow-md">
+                            {% endif %}
+                            <input type="file" name="photo" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-rose-600 file:text-white hover:file:bg-rose-700">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 flex items-center gap-6">
+                    <button type="submit" class="bg-rose-600 text-white px-12 py-4 rounded-2xl font-bold hover:bg-rose-700 transition shadow-xl shadow-rose-200">
+                        Update My Profile
+                    </button>
+                    <a href="{% url 'matrimony:dashboard' %}" class="text-gray-400 hover:text-gray-600 font-bold">Discard Changes</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

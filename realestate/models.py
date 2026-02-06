@@ -6,7 +6,7 @@ from datetime import timedelta
 
 
 class RealEstateProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True,db_constraint=False)
     name = models.CharField(max_length=100)
     email = models.EmailField()
     phone = models.CharField(max_length=15, null=True, blank=True)
@@ -16,6 +16,9 @@ class RealEstateProfile(models.Model):
     budget = models.BigIntegerField(null=True, blank=True)
     is_completed = models.BooleanField(default=False)
     profile_image = models.ImageField(upload_to="realestate/profile/", null=True, blank=True)
+    contact_subject = models.CharField(max_length=200, null=True, blank=True)
+    contact_message = models.TextField(null=True, blank=True)
+    message_date = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.email
@@ -62,8 +65,9 @@ class Property(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(null=True, blank=True)
     property_type = models.CharField(max_length=20, choices=PROPERTY_TYPES)
-    transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPES)
+    transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPES,default='sell')
     price = models.BigIntegerField(null=True, blank=True)
+    old_price = models.BigIntegerField(null=True, blank=True)
     location = models.CharField(max_length=150, null=True, blank=True)
     address = models.TextField(null=True, blank=True)
     bedrooms = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -74,12 +78,27 @@ class Property(models.Model):
     owner_phone = models.CharField(max_length=15, null=True, blank=True)
     owner_email = models.EmailField(null=True, blank=True)
     image = models.ImageField(upload_to='properties/', null=True, blank=True)
+    image2 = models.ImageField(upload_to='properties/', null=True, blank=True)
+    image3 = models.ImageField(upload_to='properties/', null=True, blank=True)
+    image4 = models.ImageField(upload_to='properties/', null=True, blank=True)
+    image5 = models.ImageField(upload_to='properties/', null=True, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='available')
     created_at = models.DateTimeField(auto_now_add=True)
-    click_count = models.PositiveIntegerField(default=0)
+    click_count = models.PositiveIntegerField(default=0,null=True, blank=True)
+    views_count = models.PositiveIntegerField(default=0,)
+    likes = models.PositiveIntegerField(default=0,null=True, blank=True)
+    dislikes = models.PositiveIntegerField(default=0,)
+    is_featured = models.BooleanField(default=False,null=True, blank=True)
 
     def __str__(self):
         return self.title
+    def save(self, *args, **kwargs):
+        if self.pk:
+            original = Property.objects.get(pk=self.pk)
+            # If the price has changed, save the old price
+            if original.price != self.price:
+                self.old_price = original.price
+        super().save(*args, **kwargs)
 
 
 
@@ -102,3 +121,25 @@ class OTP(models.Model):
 
     def __str__(self):
         return f"{self.email or self.phone} - {self.otp}"
+
+
+
+class RealEstateInquiry(models.Model):
+    user_id = models.IntegerField(null=True, blank=True)
+    name = models.CharField(max_length=100, null=True, blank=True)
+    email = models.EmailField(max_length=254, null=True, blank=True)
+    mobile_number = models.CharField(max_length=15, null=True, blank=True)
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'realestate_inquiry'
+        managed = False
+
+
+
+
+
+
+

@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .models import Property, RealEstateProfile
 from .forms import RealEstateProfileForm
-from django.db.models import F,Q
+from django.db.models import F,Q,Sum
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.utils import timezone
@@ -19,34 +19,6 @@ from .models import OTP
 
 
 
-# Create your views here.
-
-
-from .models import Property  # import your model
-
-
-
-
-
-
-# def place(request):
-#     # 1. Get the filtered properties
-#     property_list = (
-#         Property.objects.using('realestate')
-#         .filter(Q(status__iexact='available') | Q(status__iexact='active'))
-#         .order_by('-id')
-#     )
-    
-#     # 2. Set up Paginator (Show 6 properties per page)
-#     paginator = Paginator(property_list, 6) 
-    
-#     # 3. Get the current page number from the URL (e.g., ?page=2)
-#     page_number = request.GET.get('page')
-#     properties = paginator.get_page(page_number)
-
-#     return render(request, 'realestate/realestate-home.html', {
-#         'properties': properties
-#     })
 
 def place(request):
     # Fetch properties
@@ -58,7 +30,7 @@ def place(request):
     total_count = property_list.count()
     
     # Set to 10 per page
-    paginator = Paginator(property_list, 10) 
+    paginator = Paginator(property_list, 12) 
     page_number = request.GET.get('page')
     properties = paginator.get_page(page_number)
 
@@ -70,9 +42,18 @@ def place(request):
 
 
 def detail(request, id):
-    property = get_object_or_404(Property, id=id)
-    return render(request, 'realestate/property-detail.html', {'property': property})
-
+    # 1. Fetch data safely
+    property_obj = get_object_or_404(Property.objects.using('realestate'), id=id)
+    
+    # 2. Re-enable the Smart Counter (Professional Touch)
+    session_key = f'viewed_property_{id}'
+    if not request.session.get(session_key, False):
+        property_obj.views_count += 1
+        property_obj.save(using='realestate')
+        request.session[session_key] = True 
+    
+    # 3. Render (Using 'property' as the key to match your HTML)
+    return render(request, 'realestate/property-detail.html', {'property': property_obj})
 
 #@login_required (login_url='/real-estate/signin/')
 def signin(request):
@@ -80,21 +61,18 @@ def signin(request):
         email = request.POST.get('email')
         password = request.POST.get('password')
 
-        # Authenticate against the realestate DB
         user = authenticate(username=email, password=password)
 
         if user is not None:
-            # Login the user
             login(request, user)
-            #messages.success(request, f"Welcome back, {user.first_name}!")
-            return redirect('dashboard')  # Redirect to dashboard view
+            # SUCCESS: This will be delivered to the Dashboard
+            messages.success(request, f"Welcome back, {user.username}!")
+            return redirect('realestate:dashboard')
         else:
+            # ERROR: This will stay on the Sign-in page
             messages.error(request, "Invalid email or password. Please try again.")
-            return render(request, 'realestate/realestate-signin.html', {
-                'email': email
-            })
+            return render(request, 'realestate/realestate-signin.html', {'email': email})
 
-    # GET request
     return render(request, 'realestate/realestate-signin.html')
 
 def signup(request):
@@ -125,7 +103,7 @@ def signup(request):
             if user:
                 login(request, user)
                 messages.success(request, f"Welcome {name}, account created successfully!")
-                return redirect('dashboard')
+                return redirect('realestate:dashboard')
 
         except Exception as e:
             messages.error(request, f"Signup failed: {e}")
@@ -134,39 +112,86 @@ def signup(request):
     return render(request, 'realestate/realestate-signup.html')
 
 
+
+
+
+
+
+
+
+#@login_required(login_url='otp_request')
+
 # def dashboard(request):
-#     user_email = request.user.email
+#     # 1. Safety Check
+#     if not request.user.is_authenticated:
+#         messages.error(request, "Please sign in to access your dashboard.")
+#         return redirect('realestate:signin')
 
-#     # 1. Fetch properties from the 'realestate' database
-#     properties = Property.objects.using('realestate')\
-#         .filter(owner_email=user_email)\
-#         .order_by('-id')
-#     all_clicks = request.session.get('global_property_clicks', {})
-#     # 2. Define Chart Labels and Data (Fixes NameError)
-#     # We use a list comprehension to get titles and click counts
-#     chart_labels = []
-#     chart_data = []
-#     for p in properties:
-#         chart_labels.append(p.title)
-#         # Look for the ID in our session dictionary; if not found, count is 0
-#         count = all_clicks.get(str(p.id), 0)
-#         chart_data.append(count)
+#     user_email = request.user.email  # SAFE now
 
-#     # 3. Fetch Profile
-#     profile = RealEstateProfile.objects.using('realestate')\
-#         .filter(user=request.user)\
-#         .first()
-    
+#     # 2. Fetch Profile & Completion
+#     profile = RealEstateProfile.objects.using('realestate').filter(
+#         user_id=request.user.id
+#     ).first()
 #     completion = profile.profile_completion() if profile else 0
-#     has_sold_property = properties.filter(status='sold').exists()
 
+#     # ---------------------------------------------------
+#     # LEFT SIDE → USER OWNED LISTINGS (My Listings)
+#     # ---------------------------------------------------
+#     my_listings_qs = Property.objects.using('realestate').filter(
+#         owner_email=user_email
+#     ).order_by('-id')
+
+#     total_views = my_listings_qs.aggregate(
+#         Sum('views_count')
+#     )['views_count__sum'] or 0
+
+#     featured_count = my_listings_qs.filter(
+#         is_featured=True
+#     ).count()
+
+#     active_count = my_listings_qs.filter(
+#         status__iexact='available'
+#     ).count()
+
+#     sold_count = my_listings_qs.filter(
+#         status__iexact='sold'
+#     ).count()
+
+#     my_paginator = Paginator(my_listings_qs, 6)
+#     my_page_number = request.GET.get('my_page')
+#     my_properties = my_paginator.get_page(my_page_number)
+
+#     # ---------------------------------------------------
+#     # RIGHT SIDE → ALL LISTINGS (Full Database)
+#     # ---------------------------------------------------
+#     all_listings_qs = Property.objects.using('realestate').filter(
+#         Q(status__iexact='available') | Q(status__iexact='active')
+#     ).order_by('-id')
+
+#     all_paginator = Paginator(all_listings_qs, 10)
+#     all_page_number = request.GET.get('page')
+#     all_properties = all_paginator.get_page(all_page_number)
+
+#     # ---------------------------------------------------
+#     # CONTEXT
+#     # ---------------------------------------------------
 #     context = {
-#         'properties': properties,
+#         # Profile
 #         'profile': profile,
 #         'completion': completion,
-#         'has_sold_property': has_sold_property,
-#         'chart_labels': chart_labels,
-#         'chart_data': chart_data,
+
+#         # Left side (My listings)
+#         'my_properties': my_properties,
+#         'my_total_count': my_listings_qs.count(),
+#         'total_views': total_views,
+#         'featured_count': featured_count,
+#         'active_count': active_count,
+#         'sold_count': sold_count,
+
+#         # Right side (All listings)
+#         'properties': all_properties,
+#         'total_count': all_listings_qs.count(),
 #     }
 
 #     return render(request, 'realestate/realestate-dashboard.html', context)
@@ -174,34 +199,112 @@ def signup(request):
 
 
 
-
-
-@login_required(login_url='otp_request')
 def dashboard(request):
-    profile = RealEstateProfile.objects.using('realestate')\
-        .filter(user=request.user)\
-        .first()
+    # 1. Safety Check
+    if not request.user.is_authenticated:
+        messages.error(request, "Please sign in to access your dashboard.")
+        return redirect('realestate:signin')
 
+    user_email = request.user.email 
+
+    # 2. Fetch Profile & Completion
+    properties = Property.objects.all().order_by('-likes')
+    profile = RealEstateProfile.objects.using('realestate').filter(
+        user_id=request.user.id
+    ).first()
     completion = profile.profile_completion() if profile else 0
 
-    user_email = request.user.email
-    all_listing_query = Property.objects.using('realestate')\
-        .filter(owner_email=user_email)\
-        .order_by('-id')
+    # ---------------------------------------------------
+    # LEFT SIDE → USER OWNED LISTINGS (My Listings)
+    # ---------------------------------------------------
+    my_listings_qs = Property.objects.using('realestate').filter(
+        owner_email=user_email
+    ).order_by('-id')
 
-    paginator = Paginator(all_listing_query, 12)
-    page_number = request.GET.get('page', 1)
-    paged_listings = paginator.get_page(page_number)
+    total_views = my_listings_qs.aggregate(Sum('views_count'))['views_count__sum'] or 0
+    active_count = my_listings_qs.filter(status__iexact='available').count()
+    sold_count = my_listings_qs.filter(status__iexact='sold').count()
+    featured_count = my_listings_qs.filter(is_featured=True).count()
 
+    my_paginator = Paginator(my_listings_qs, 8)
+    my_page_number = request.GET.get('my_page')
+    my_properties = my_paginator.get_page(my_page_number)
+
+    # ---------------------------------------------------
+    # RIGHT SIDE → ALL LISTINGS (With Filtering)
+    # ---------------------------------------------------
+    all_listings_qs = Property.objects.using('realestate').filter(
+        Q(status__iexact='available') | Q(status__iexact='active')
+    ).order_by('-id')
+
+    # --- GET FILTER PARAMETERS ---
+    search_query = request.GET.get('q')
+    loc_query = request.GET.get('location')
+    prop_type = request.GET.get('type')
+    price_range = request.GET.get('price')
+
+    # --- APPLY FILTERS ---
+    if search_query:
+        all_listings_qs = all_listings_qs.filter(title__icontains=search_query)
+    
+    if loc_query:
+        all_listings_qs = all_listings_qs.filter(location__icontains=loc_query)
+
+    if prop_type:
+        all_listings_qs = all_listings_qs.filter(property_type__iexact=prop_type)
+
+    if price_range:
+        if price_range == '0-50':
+            all_listings_qs = all_listings_qs.filter(price__lt=5000000)
+        elif price_range == '50-100':
+            all_listings_qs = all_listings_qs.filter(price__gte=5000000, price__lte=10000000)
+        elif price_range == '100+':
+            all_listings_qs = all_listings_qs.filter(price__gt=10000000)
+
+    # --- PAGINATION FOR ALL LISTINGS ---
+    all_paginator = Paginator(all_listings_qs, 9)
+    all_page_number = request.GET.get('page')
+    all_properties = all_paginator.get_page(all_page_number)
+
+    # ---------------------------------------------------
+    # CONTEXT
+    # ---------------------------------------------------
     context = {
-        'properties': paged_listings,
         'profile': profile,
         'completion': completion,
-        'total_count': all_listing_query.count(),
-        'sold_count': all_listing_query.filter(status='sold').count(),
+        'my_properties': my_properties,
+        'my_total_count': my_listings_qs.count(),
+        'total_views': total_views,
+        'featured_count': featured_count,
+        'active_count': active_count,
+        'sold_count': sold_count,
+
+        # Right side
+        'properties': all_properties,
+        'total_count': all_listings_qs.count(),
+       
+        
+        # Keep filters in the input boxes after refresh
+        'filters': request.GET 
     }
 
     return render(request, 'realestate/realestate-dashboard.html', context)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # @login_required
 def add_property(request):
@@ -225,6 +328,10 @@ def add_property(request):
                 owner_email=request.user.email,
                 owner_name=request.user.username,
                 image=request.FILES.get('image'),
+                image2=request.FILES.get('image2'),
+                image3=request.FILES.get('image3'),
+                image4=request.FILES.get('image4'),
+                image5=request.FILES.get('image5'),
                 status="Active"
             )
             
@@ -232,7 +339,7 @@ def add_property(request):
             messages.success(request, f"Property '{title}' added successfully!")
             messages.success(request, "Profile updated successfully", extra_tags='matrimony')
 
-            return redirect('dashboard')
+            return redirect('realestate:dashboard')
 
         except Exception as e:
             # FAILURE MESSAGE
@@ -247,33 +354,54 @@ from django.shortcuts import get_object_or_404
 
 #@login_required
 def edit_property(request, id):
-    property = get_object_or_404(Property, id=id)
-    
+    # 1. Fetch the EXACT existing property
+    # Using 'using' only if you have a multi-database setup
+    property_obj = get_object_or_404(Property.objects.using('realestate'), id=id)
+
     if request.method == 'POST':
-        property.title = request.POST.get('title')
-        property.property_type = request.POST.get('property_type')
-        property.transaction_type = request.POST.get('transaction_type')
-        property.price = request.POST.get('price')
-        property.location = request.POST.get('location')
-        property.address = request.POST.get('address')
-        property.bedrooms = request.POST.get('bedrooms')
-        property.bathrooms = request.POST.get('bathrooms')
-        property.area_sqft = request.POST.get('area_sqft')
-        property.furnished = request.POST.get('furnished') == 'on'
-        property.owner_name = request.POST.get('owner_name')
-        property.owner_phone = request.POST.get('owner_phone')
-        property.owner_email = request.POST.get('owner_email')
-        if request.FILES.get('image'):
-            property.image = request.FILES.get('image')
-        property.status = request.POST.get('status')
-        property.save()
-        return redirect('dashboard')
+        # 2. Update existing fields (Don't create a new object!)
+        property_obj.title = request.POST.get('title')
+        
+        # CRITICAL: If these fields are missing in HTML, they save as NULL
+        # We provide the current value as a fallback
+        property_obj.property_type = request.POST.get('property_type', property_obj.property_type)
+        property_obj.transaction_type = request.POST.get('transaction_type', property_obj.transaction_type)
+        
+        property_obj.price = request.POST.get('price')
+        property_obj.old_price = request.POST.get('old_price') or 0
+        property_obj.location = request.POST.get('location')
+        property_obj.address = request.POST.get('address')
+        property_obj.bedrooms = request.POST.get('bedrooms') or 0
+        property_obj.bathrooms = request.POST.get('bathrooms') or 0
+        property_obj.area_sqft = request.POST.get('area_sqft') or 0
+        property_obj.status = request.POST.get('status', property_obj.status)
+        
+        # Handle Checkbox
+        property_obj.furnished = 'furnished' in request.POST
+
+        # 3. Handle Images safely
+        # We only update the image if a NEW file was actually uploaded
+        if 'image' in request.FILES:
+            property_obj.image = request.FILES['image']
+        if 'image2' in request.FILES:
+            property_obj.image2 = request.FILES['image2']
+        if 'image3' in request.FILES:
+            property_obj.image3 = request.FILES['image3']
+        if 'image4' in request.FILES:
+            property_obj.image4 = request.FILES['image4']
+
+        # 4. Save specifically to the 'realestate' database
+        property_obj.save(using='realestate')
+        
+        return redirect('realestate:dashboard')
+
+    return render(request, 'realestate/realestate-edit_property.html', {'property': property_obj})
     
-    return render(request, 'realestate/realestate-edit_property.html', {'property': property})
+    
 
 def realestate_logout(request):
     logout(request)
-    return redirect('realestate_home')
+    return redirect('realestate:realestate_home')
 
 
 def realestate_profile(request):
@@ -296,7 +424,7 @@ def realestate_profile(request):
             profile_instance.save(using='realestate')
             form.save_m2m()
             messages.success(request, "Profile updated successfully!")
-            return redirect("realestate_profile")
+            return redirect("realestate:realestate_profile")
     else:
         form = RealEstateProfileForm(instance=profile)
 
@@ -313,16 +441,19 @@ def contact(request):
 
 
 
-def property_detail(request, pk):
-    # 1. Create a unique key for this property
-    cache_key = f'property_views_{pk}'
+# def property_detail(request, pk):
+#     property_obj = get_object_or_404(Property.objects.using('realestate'), pk=pk)
     
-    # 2. Increase the count by 1 (default to 0 if it doesn't exist)
-    new_count = cache.get(cache_key, 0) + 1
-    cache.set(cache_key, new_count, timeout=None) # None means it lasts until server restart
-    
-    # ... rest of your detail view logic ...
-    return render(request, 'realestate/property_detail.html', {'pk': pk})
+#     # Session-based view counting
+#     session_key = f'viewed_property_{pk}'
+#     if not request.session.get(session_key, False):
+#         property_obj.views_count += 1
+#         property_obj.save(using='realestate')
+#         request.session[session_key] = True 
+        
+#     # FIX: Point to your EXACT filename on D: drive
+#     #return render(request, 'realestate/realestate-property_detail.html', {'property': property_obj})
+#     return render(request, 'realestate/property-detail.html', {'property': property_obj})
 
 
 
@@ -337,7 +468,7 @@ def toggle_property_status(request, id):
         property.status = 'sold'
         
     property.save(using='realestate')
-    return redirect('dashboard')
+    return redirect('realestate:dashboard')
 
 
 def building_plan(request):
@@ -373,7 +504,7 @@ def otp_request(request):
         create_otp(email=identifier)
         messages.success(request, f"OTP sent to {identifier}")
         
-        return redirect('otp_verify', identifier=identifier)
+        return redirect('realestate:otp_verify', identifier=identifier)
 
     return render(request, 'realestate/otp_request.html')
 
@@ -404,13 +535,120 @@ def otp_verify(request, identifier):
                 # 3. LOG THEM IN
                 login(request, user)
                 messages.success(request, "Welcome back!")
-                return redirect('dashboard')
+                return redirect('realestate:dashboard')
             else:
                 # 4. LOGIC FAIL FALLBACK: 
                 # If they verified OTP but we can't find them, they are a new user.
                 messages.error(request, "OTP Verified, but no account found with this number.")
-                return redirect('otp_request')
+                return redirect('realestate:otp_request')
         else:
             messages.error(request, "Invalid OTP code.")
 
     return render(request, 'realestate/otp_verify.html', {'identifier': identifier})
+
+
+def property_detail(request, pk):
+    # Fetch from the 'realestate' database
+    property_obj = get_object_or_404(Property.objects.using('realestate'), pk=pk)
+    
+    # 1. Increment the view count directly in the database
+    # Using F() prevents data loss if two people click at the same time
+    Property.objects.using('realestate').filter(pk=pk).update(views_count=F('views_count') + 1)
+    
+    # 2. Refresh the object to show the updated count in the template if needed
+    property_obj.refresh_from_db(using='realestate')
+    
+    return render(request, 'realestate/property_detail.html', {'property': property_obj})
+
+
+
+
+def property_report(request):
+    # Get all properties for the logged-in user
+    user_properties = Property.objects.using('realestate').filter(owner_email=request.user.email)
+    
+    # Calculate Analytics
+    total_listings = user_properties.count()
+    total_views = user_properties.aggregate(Sum('views_count'))['views_count__sum'] or 0
+    sold_properties = user_properties.filter(status__iexact='sold').count()
+    active_properties = total_listings - sold_properties
+    
+    context = {
+        'properties': user_properties,
+        'total_listings': total_listings,
+        'total_views': total_views,
+        'sold_count': sold_properties,
+        'active_count': active_properties,
+    }
+    return render(request, 'realestate/property-report.html', context)
+
+
+
+
+
+from .models import RealEstateInquiry
+
+
+def contact_view(request):
+    if request.method == "POST":
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        mobile = request.POST.get('mobile_number')
+        subject = request.POST.get('subject')
+        message = request.POST.get('message')
+
+        if not all([name, email, mobile, subject, message]):
+            messages.error(request, "All fields are required.")
+            return redirect('realestate:contact')
+
+        RealEstateInquiry.objects.using('realestate').create(
+            user_id=request.user.id if request.user.is_authenticated else None,
+            name=name,
+            email=email,
+            mobile_number=mobile,
+            subject=subject,
+            message=message
+        )
+
+        messages.success(request, "Thank you! We will contact you soon.")
+        return redirect('realestate:contact')
+
+    return render(request, 'realestate/realestate_contact.html')
+
+
+from django.db.models import F
+from .models import Property
+
+def handle_vote(request, property_id, vote_type):
+    property = Property.objects.get(id=property_id)
+    if vote_type == 'up':
+        property.likes = F('likes') + 1
+    elif vote_type == 'down':
+        property.dislikes = F('dislikes') + 1
+    property.save()
+    # Redirect back to the page
+
+
+from django.shortcuts import get_object_or_404, redirect
+from .models import Property
+from django.db.models import F
+
+def property_vote(request, pk, vote_type):
+    property_item = get_object_or_404(Property, pk=pk)
+    if vote_type == 'up':
+        property_item.likes = F('likes') + 1
+    elif vote_type == 'down':
+        property_item.dislikes = F('dislikes') + 1
+    property_item.save()
+    
+    # This takes the user back to the detail page after voting
+    return redirect('realestate:property_detail', pk=pk)
+
+def property_vote(request, pk, vote_type):
+    property_item = get_object_or_404(Property, pk=pk)
+    
+    # ... your likes/dislikes logic ...
+    property_item.save()
+
+    # CHANGE pk=pk TO id=pk 
+    return redirect('realestate:property_detail', id=pk)

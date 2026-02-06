@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pricing | Matrimony</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="bg-white shadow-md p-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-rose-600">Matrimony</h1>
+
+        <div class="flex items-center gap-6 text-gray-600 text-xl">
+            <a href="{% url 'matrimony:home' %}" class="hover:text-rose-600">
+                <i class="fas fa-home"></i>
+            </a>
+            <a href="#" class="hover:text-rose-600">
+                <i class="fas fa-bell"></i>
+            </a>
+            <!-- <a href="{% url 'logout' %}" class="hover:text-rose-600">
+                <i class="fas fa-sign-out-alt"></i>
+            </a> -->
+        </div>
+    </div>
+</nav>
+
+<!-- ================= PRICING CONTENT ================= -->
+<div class="max-w-6xl mx-auto p-6 mt-8">
+
+    <h2 class="text-3xl font-extrabold text-center text-gray-800 mb-10">
+        Choose Your Plan
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- BASIC -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 text-center border">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Basic</h3>
+            <p class="text-4xl font-extrabold text-rose-600 mb-4">₹0</p>
+            <ul class="text-gray-600 mb-6 space-y-2">
+                <li>✔ View profiles</li>
+                <li>✔ Limited interests</li>
+                <li>✖ Contact details</li>
+            </ul>
+            <button onclick="openPopup()"
+                class="bg-gray-400 text-white px-6 py-2 rounded-xl font-bold">
+                Select
+            </button>
+        </div>
+
+        <!-- PREMIUM -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 text-center border-2 border-rose-500 scale-105">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Premium</h3>
+            <p class="text-4xl font-extrabold text-rose-600 mb-4">₹999</p>
+            <ul class="text-gray-600 mb-6 space-y-2">
+                <li>✔ Unlimited interests</li>
+                <li>✔ Contact details</li>
+                <li>✔ Priority listing</li>
+            </ul>
+            <button onclick="openPopup()"
+                class="bg-rose-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-rose-700">
+                Upgrade Now
+            </button>
+        </div>
+
+        <!-- GOLD -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 text-center border">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Gold</h3>
+            <p class="text-4xl font-extrabold text-rose-600 mb-4">₹1999</p>
+            <ul class="text-gray-600 mb-6 space-y-2">
+                <li>✔ Everything in Premium</li>
+                <li>✔ Dedicated support</li>
+                <li>✔ Profile boost</li>
+            </ul>
+            <button onclick="openPopup()"
+                class="bg-rose-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-rose-700">
+                Upgrade Now
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= POPUP MODAL ================= -->
+<div id="popup"
+     class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+
+    <div class="bg-white rounded-2xl p-10 text-center shadow-xl max-w-md w-full">
+        <h1 class="text-2xl font-extrabold text-rose-600 mb-6">
+            Please contact<br>8907435800
+        </h1>
+        <button onclick="closePopup()"
+            class="bg-rose-600 text-white px-8 py-2 rounded-xl font-bold hover:bg-rose-700">
+            OK
+        </button>
+    </div>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+    function openPopup() {
+        document.getElementById('popup').classList.remove('hidden');
+        document.getElementById('popup').classList.add('flex');
+    }
+
+    function closePopup() {
+        document.getElementById('popup').classList.add('hidden');
+        document.getElementById('popup').classList.remove('flex');
+    }
+</script>
+
+</body>
+</html>

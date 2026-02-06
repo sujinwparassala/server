@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}{% load humanize %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ property.title }} | Cityvilla Executive</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-accent: #2563eb; --glass-bg: rgba(255, 255, 255, 0.9); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+
+        .glass-nav {
+            background: var(--glass-bg); backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0; padding: 1rem 2rem;
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .sold-badge {
+            position: absolute; top: 30px; left: 30px;
+            background: #ef4444; color: white;
+            padding: 10px 30px; border-radius: 50px;
+            font-weight: 800; z-index: 10;
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .hero-image-wrap {
+            border-radius: 32px; overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            position: relative; height: 550px;
+        }
+        .hero-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+        .pricing-card {
+            background: white; border-radius: 32px; padding: 2.5rem;
+            border: 1px solid #f1f5f9; position: sticky; top: 100px;
+        }
+
+        .spec-pill {
+            background: #f1f5f9; border-radius: 16px; padding: 1rem;
+            text-align: center; border: 1px solid transparent; transition: 0.3s;
+        }
+        .spec-pill:hover { border-color: var(--primary-accent); background: white; transform: translateY(-3px); }
+
+        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        .info-row:last-child { border-bottom: none; }
+
+        .vote-btn:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        @media (max-width: 991px) {
+            .hero-image-wrap { height: 350px; }
+            .pricing-card { position: static; margin-top: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="glass-nav d-flex justify-content-between align-items-center">
+        <a href="{% url 'realestate:dashboard' %}" class="btn btn-light rounded-pill px-4 fw-bold shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i> Dashboard
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="d-none d-md-block fw-600 small">Welcome, {{ request.user.username }}</span>
+            <a href="{% url 'realestate:signin' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="hero-image-wrap mb-4">
+                    {% if property.status|lower == 'sold' %}
+                        <div class="sold-badge"><i class="fas fa-lock me-2"></i>Sold</div>
+                    {% endif %}
+                    {% if property.image %}
+                        <img src="{{ property.image.url }}" id="main-view" alt="{{ property.title }}">
+                    {% endif %}
+                </div>
+
+                <div class="row g-3 mb-5">
+                    {% if property.image2 %}<div class="col-3"><img src="{{ property.image2.url }}" class="img-fluid rounded-4 shadow-sm border" style="cursor:pointer; height: 100px; width:100%; object-fit:cover;" onclick="document.getElementById('main-view').src=this.src"></div>{% endif %}
+                    {% if property.image3 %}<div class="col-3"><img src="{{ property.image3.url }}" class="img-fluid rounded-4 shadow-sm border" style="cursor:pointer; height: 100px; width:100%; object-fit:cover;" onclick="document.getElementById('main-view').src=this.src"></div>{% endif %}
+                    {% if property.image4 %}<div class="col-3"><img src="{{ property.image4.url }}" class="img-fluid rounded-4 shadow-sm border" style="cursor:pointer; height: 100px; width:100%; object-fit:cover;" onclick="document.getElementById('main-view').src=this.src"></div>{% endif %}
+                </div>
+
+                <div class="bg-white p-4 rounded-4 border shadow-sm mb-4">
+                    <h4 class="fw-800 mb-4"><i class="fas fa-info-circle text-primary me-2"></i>Property Highlights</h4>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="info-row"><span class="text-muted">Land Area</span><span class="fw-bold">{{ property.sqft|default:"2400" }} Sq.Ft</span></div>
+                            <div class="info-row"><span class="text-muted">Year Built</span><span class="fw-bold">{{ property.year_built|default:"2023" }}</span></div>
+                            <div class="info-row"><span class="text-muted">Property ID</span><span class="fw-bold">#CV-{{ property.id }}</span></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-row"><span class="text-muted">Status</span><span class="badge bg-success-subtle text-success">{{ property.status|upper }}</span></div>
+                            <div class="info-row"><span class="text-muted">Furnishing</span><span class="fw-bold">Semi-Furnished</span></div>
+                            <div class="info-row"><span class="text-muted">Parking</span><span class="fw-bold">Available</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-4 border shadow-sm mb-5">
+                    <h4 class="fw-800 mb-3">Architectural Description</h4>
+                    <p class="text-muted" style="line-height: 1.8;">
+                        {{ property.description|default:"No description provided. Contact the owner for full architectural details and floor plans." }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="pricing-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-800">{{ property.property_type|upper }}</span>
+                        <span class="text-muted small fw-bold"><i class="fas fa-eye me-1"></i> {{ property.views_count }} Views</span>
+                    </div>
+
+                    <h2 class="fw-800 mb-2">{{ property.title }}</h2>
+                    <p class="text-muted mb-4"><i class="fas fa-map-marker-alt text-danger me-1"></i> {{ property.location }}</p>
+
+                    <div class="mb-5 p-3 bg-primary bg-opacity-10 rounded-4">
+                        <small class="text-muted d-block mb-1 fw-bold">MARKET VALUATION</small>
+                        <h1 class="fw-800 text-primary mb-0">₹{{ property.price|intcomma }}</h1>
+                    </div>
+
+                    <div class="row g-3 mb-5">
+                        <div class="col-6">
+                            <div class="spec-pill">
+                                <i class="fas fa-bed text-primary mb-2 fs-4"></i>
+                                <div class="fw-800">{{ property.bedrooms }}</div>
+                                <small class="text-muted">Bedrooms</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="spec-pill">
+                                <i class="fas fa-bath text-primary mb-2 fs-4"></i>
+                                <div class="fw-800">{{ property.bathrooms }}</div>
+                                <small class="text-muted">Bathrooms</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-top">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 50px; height: 50px; flex-shrink: 0;">
+                                    {{ property.owner_name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="text-muted small fw-bold mb-1 text-uppercase">Listing Owner</h6>
+                                    <h6 class="mb-0 fw-bold">{{ property.owner_name|default:"Owner" }}</h6>
+                                    <div class="d-flex flex-column mt-1">
+                                        <small class="text-muted"><i class="fas fa-envelope me-1"></i>{{ property.owner_email }}</small>
+                                        <small class="text-dark fw-bold"><i class="fas fa-phone-alt me-1"></i>{{ property.mobile_number | default:"No contact"}}</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3">
+                                <a href="{% url 'realestate:property_vote' property.id 'up' %}" 
+                                   class="btn btn-sm btn-light vote-btn rounded-circle shadow-sm border d-flex align-items-center justify-content-center position-relative" 
+                                   style="width: 44px; height: 44px;">
+                                    <i class="fas fa-thumbs-up text-success"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success border border-white">
+                                        {{ property.likes }}
+                                    </span>
+                                </a>
+                                <a href="{% url 'realestate:property_vote' property.id 'down' %}" 
+                                   class="btn btn-sm btn-light vote-btn rounded-circle shadow-sm border d-flex align-items-center justify-content-center position-relative" 
+                                   style="width: 44px; height: 44px;">
+                                    <i class="fas fa-thumbs-down text-danger"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white">
+                                        {{ property.dislikes }}
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

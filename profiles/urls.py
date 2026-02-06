@@ -20,13 +20,20 @@ import profiles
 from profiles import views
 
 
+app_name = 'profiles'
+
 urlpatterns = [
-    #path('admin/', admin.site.urls),
-    path('home/', views.hai,name='home'),
+    #ath('admin/', admin.site.urls),
+    path('', views.hai,name='home'),
+    path('login/', views.matrimony_login, name='login'), 
+    #path('hai/', views.hai, name='index'),
     path('edit/', views.edit_profile, name='edit_profile'),
     path('pricing/', views.pricing_view, name='pricing'),
+    #path('login/', views.matrimony_login, name='login'),
     path('detail/<int:profile_id>/', views.profile_detail, name='profile_detail'),
     path('interested/<int:profile_id>/', views.mark_interested, name='mark_interested'),
 
     
 ]
+
+

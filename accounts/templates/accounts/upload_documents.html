@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Documents | Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-center">
+            <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/30">
+                <i class="fas fa-id-card text-white text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white">Identity Verification</h2>
+            <p class="text-blue-100 text-xs mt-1">Please upload a clear photo of your Govt. ID</p>
+        </div>
+
+        <div class="p-8">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-2xl flex items-center gap-3 animate-bounce">
+                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                    <p class="text-green-700 text-sm font-medium">{{ message }}</p>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form id="uploadForm" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-3">Select Document</label>
+                    <div class="relative border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:border-blue-400 transition-all group bg-slate-50">
+                        <input type="file" name="id_proof" id="fileInput" required 
+                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <i class="fas fa-cloud-upload-alt text-slate-300 text-4xl mb-3 group-hover:text-blue-500 transition"></i>
+                        <p class="text-sm text-slate-500 font-medium" id="fileName">Click to browse or drag & drop</p>
+                        <p class="text-[10px] text-slate-400 mt-1">PDF, JPG, or PNG (Max 5MB)</p>
+                    </div>
+                </div>
+
+                <div id="progressSection" class="hidden mb-6">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-xs font-bold text-blue-600">Uploading...</span>
+                        <span id="progressPercent" class="text-xs font-bold text-blue-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div id="progressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-100 flex items-center justify-center gap-2">
+                    <span>Submit Documents</span>
+                    <i class="fas fa-arrow-right text-xs"></i>
+                </button>
+                
+                <a href="{% url 'accounts:dashboard' %}" class="block mt-6 text-center text-slate-400 font-bold text-xs hover:text-slate-600 uppercase tracking-widest">
+                    <i class="fas fa-times-circle mr-1"></i> Cancel & Return
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const uploadForm = document.getElementById('uploadForm');
+        const progressSection = document.getElementById('progressSection');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Show selected filename
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+                fileName.classList.add('text-blue-600', 'font-bold');
+            }
+        });
+
+        // Simulate Progress Bar on Submit
+        uploadForm.onsubmit = function() {
+            progressSection.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 95) {
+                    clearInterval(interval);
+                } else {
+                    width += 5;
+                    progressBar.style.width = width + '%';
+                    progressPercent.textContent = width + '%';
+                }
+            }, 100);
+        };
+    </script>
+
+</body>
+</html>

@@ -44,8 +44,9 @@ def hai(request):
         profiles = Profile.objects.all()
 
     # Note: Removed 'template/' from path as Django looks in template folders by default
-    return render(request, 'profiles/index.html', {
+    return render(request, 'index.html', {
         'profile_list': profiles,
+        'profile_count': profiles.count(),
         'query': query
     })
 
@@ -81,23 +82,10 @@ def edit_profile(request):
         return redirect('dashboard')
 
     return render(request, 'profiles/edit_profile.html', {'profile': profile})
-def pricing_view(request):
-    return render(request, 'profiles/pricing.html')
+# def pricing_view(request):
+#     return render(request, 'profiles/pricing.html')
 
-def profile_detail(request, profile_id):
-    # Profile being viewed
-    profile = get_object_or_404(Profile, id=profile_id)
 
-    # Currently logged-in profile from session
-    logged_in_profile = None
-    pid = request.session.get('profile_id')  # your session-based login
-    if pid:
-        logged_in_profile = get_object_or_404(Profile, id=pid)
-
-    return render(request, 'accounts/profile_detail.html', {
-        'profile': profile,
-        'logged_in_profile': logged_in_profile
-    })
 
 def mark_interested(request, profile_id):
     # 1. Check if user is logged in via session
@@ -117,3 +105,24 @@ def mark_interested(request, profile_id):
             messages.success(request, f"You marked {target_profile.full_name} as Interested!")
 
     return redirect('profile_detail', profile_id=profile_id)
+
+# Import the common utility we discussed
+# from my_project.utils import send_common_otp 
+
+def matrimony_login(request):
+    if request.method == 'POST':
+        identifier = request.POST.get('identifier') # email or phone
+        
+        # 1. Check if profile exists
+        if Profile.objects.filter(email=identifier).exists():
+            # 2. Use the common method to send OTP
+            # send_common_otp(identifier) 
+            
+            # 3. Store identifier in session to use on the verify page
+            request.session['pending_identifier'] = identifier
+            messages.success(request, "OTP sent to your registered ID")
+            return redirect('matrimony:verify_otp') 
+        else:
+            messages.error(request, "Profile not found. Please Join first.")
+            
+    return render(request, 'profiles/login.html')

@@ -34,6 +34,8 @@ class RealEstateProfileAdmin(admin.ModelAdmin):
         'name',
         'email',
         'phone',
+        'contact_subject',  # NEW
+        'message_date',
         'is_completed',
     )
 

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interest Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 p-6">
+
+<h1 class="text-3xl font-bold mb-6">Interest Report</h1>
+
+<table class="table-auto border-collapse border border-gray-300 w-full">
+    <thead class="bg-gray-200">
+        <tr>
+            <th class="border px-3 py-2 text-left">User</th>
+            <th class="border px-3 py-2 text-left">DOB</th>
+            <th class="border px-3 py-2 text-left">Phone / Email</th>
+            <th class="border px-3 py-2 text-left">Location</th>
+            <th class="border px-3 py-2 text-left">Interested To</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in profiles %}
+            {% if p.interested_profiles.exists %}
+            <tr class="hover:bg-gray-50">
+                <!-- User Info -->
+                <td class="border px-3 py-2 font-semibold">{{ p.full_name }}</td>
+                <td class="border px-3 py-2">{{ p.date_of_birth }}</td>
+                <td class="border px-3 py-2">{{ p.user.username }}</td>
+                <td class="border px-3 py-2">{{ p.district }}, {{ p.state }}</td>
+
+                <!-- Interested To -->
+                <td class="border px-3 py-2">
+                    <ul class="list-disc ml-5">
+                        {% for interested in p.interested_profiles.all %}
+                        <li>
+                            {{ interested.full_name }} 
+                            ({{ interested.date_of_birth }} | {{ interested.user.username }} | {{ interested.district }}, {{ interested.state }})
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </td>
+            </tr>
+            {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>

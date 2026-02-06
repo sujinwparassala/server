@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile | Cityvilla</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-soft: #f8fafc;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-soft);
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        /* Modern Top Navbar */
+        .top-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 15px 40px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .top-nav .nav-left {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .top-nav .nav-right a, .top-nav .nav-right button {
+            color: #64748b;
+            font-size: 1.2rem;
+            margin-left: 25px;
+            background: none;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .top-nav .nav-right a:hover, .top-nav .nav-right button:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .profile-wrapper {
+            max-width: 1100px;
+            margin: 50px auto;
+        }
+
+        /* LEFT SIDEBAR CARD */
+        .profile-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--card-shadow);
+        }
+
+        .img-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .profile-card img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #f1f5f9;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .profile-card h4 {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+
+        .profile-card p {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .badge-info {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        /* RIGHT FORM CARD */
+        .form-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-title {
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: #0f172a;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-label {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        /* Modern Inputs */
+        input, textarea, select {
+            border-radius: 12px !important;
+            padding: 12px 16px !important;
+            border: 1px solid #e2e8f0 !important;
+            background-color: #f8fafc !important;
+            font-size: 0.95rem !important;
+            transition: all 0.3s ease !important;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            background-color: #fff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1) !important;
+            outline: none !important;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-save:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+        }
+
+        .alert-success {
+            border-radius: 16px;
+            border: none;
+            background-color: #dcfce7;
+            color: #14532d;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="nav-left">Cityvilla</div>
+    <div class="nav-right d-flex align-items-center">
+        <a href="{% url 'realestate:realestate_home' %}" title="Home"><i class="fa-solid fa-house"></i></a>
+        <a href="{% url 'realestate:dashboard' %}" title="Dashboard"><i class="fa-solid fa-chart-pie"></i></a>
+        <form method="POST" action="{% url 'realestate:realestate_logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" title="Logout"><i class="fa-solid fa-right-from-bracket text-danger"></i></button>
+        </form>
+    </div>
+</div>
+
+<div class="container profile-wrapper">
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+            <div class="profile-card">
+                <div class="img-container">
+                    {% if form.instance.profile_image %}
+                        <img src="{{ form.instance.profile_image.url }}">
+                    {% else %}
+                        <img src="{% static 'img/default-user.png' %}">
+                    {% endif %}
+                </div>
+
+                <h4>{{ form.instance.name|default:"Set Your Name" }}</h4>
+                <p><i class="fa-solid fa-location-dot me-1"></i> {{ form.instance.city|default:"Location not set" }}</p>
+
+                <div class="badge-info">
+                    <i class="fa-solid fa-phone me-1"></i>
+                    {{ form.instance.phone|default:"No mobile" }}
+                </div>
+
+                <div class="mt-4 pt-3 border-top small text-muted">
+                    <p class="mb-0">Member since 2026</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="form-card">
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                            <i class="fa-solid fa-circle-check me-2"></i> {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <h4 class="form-title">
+                    Settings
+                </h4>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            {{ form.name }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Mobile Number</label>
+                            {{ form.phone }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">City</label>
+                            {{ form.city }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Image</label>
+                            <div class="input-group">
+                                {{ form.profile_image }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Full Address</label>
+                            {{ form.address }}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-save mt-5">
+                        Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

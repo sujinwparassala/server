@@ -1,115 +1,201 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ profile.full_name }} | Profile</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.full_name }} | Cityvilla Matrimony</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        .interest-btn:active { transform: scale(0.97); }
+        .interest-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    </style>
 </head>
 
 <body class="bg-slate-50 min-h-screen">
 
-<!-- NAVBAR -->
-<nav class="bg-white shadow-md p-4 mb-6">
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-        <h1 class="text-2xl font-bold text-rose-600">Cityvilla Matrimony</h1>
-        <div class="flex items-center gap-6 text-gray-600 text-xl">
-            <a href="{% url 'index' %}" class="hover:text-rose-600"><i class="fas fa-home"></i></a>
-            <a href="#" class="hover:text-rose-600 relative"><i class="fas fa-bell"></i></a>
-            <a href="/logout/" class="hover:text-rose-600"><i class="fas fa-sign-out-alt"></i></a>
+<nav class="bg-white shadow-sm p-4 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-black text-rose-600">
+            Cityvilla<span class="text-slate-800">Matrimony</span>
+        </h1>
+
+        <div class="flex gap-6 text-slate-500">
+            <a href="{% url 'accounts:dashboard' %}" title="Dashboard">
+                <i class="fas fa-home text-xl hover:text-rose-600 transition"></i>
+            </a>
+            <a href="{% url 'accounts:chat_list' %}" title="Messages">
+                <i class="fas fa-comments text-xl hover:text-rose-600 transition"></i>
+            </a>
+            <a href="{% url 'accounts:logout' %}" title="Logout">
+                <i class="fas fa-sign-out-alt text-xl hover:text-rose-600 transition"></i>
+            </a>
         </div>
     </div>
 </nav>
 
-<div class="max-w-6xl mx-auto p-4">
-    <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-gray-100">
+<main class="max-w-5xl mx-auto p-6">
 
-        <!-- IMAGE LEFT -->
-        <div class="w-full md:w-2/5 bg-slate-100 flex items-center justify-center p-6 md:p-0">
-            <div class="relative w-full h-full min-h-[400px] overflow-hidden bg-white group">
-                {% if profile.photo %}
-                    <img src="{{ profile.photo.url }}" alt="{{ profile.full_name }}" class="w-full h-full object-cover">
-                {% else %}
-                    <div class="w-full h-full flex flex-col items-center justify-center text-gray-300">
-                        <i class="fas fa-user-alt text-9xl mb-4"></i>
-                        <span class="text-gray-400 font-medium">No Photo Uploaded</span>
-                    </div>
-                {% endif %}
-            </div>
+    <div class="bg-white rounded-3xl shadow-lg overflow-hidden flex flex-col md:flex-row">
+
+        <div class="md:w-2/5 bg-slate-100">
+            {% if profile.photo %}
+                <img src="{{ profile.photo.url }}" alt="{{ profile.full_name }}"
+                     class="w-full h-full object-cover min-h-[450px]">
+            {% else %}
+                <div class="h-full flex items-center justify-center text-slate-300 min-h-[450px]">
+                    <i class="fas fa-user-circle text-8xl"></i>
+                </div>
+            {% endif %}
         </div>
 
-        <!-- DETAILS RIGHT -->
-        <div class="w-full md:w-3/5 p-8 lg:p-12">
-            <h2 class="text-3xl font-extrabold text-gray-800 mb-4">{{ profile.full_name }}</h2>
+        <div class="md:w-3/5 p-8 flex flex-col">
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-6 text-gray-700">
+            <div class="flex justify-between items-start mb-6">
                 <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Date of Birth</p>
-                    <p class="font-semibold text-gray-800">{{ profile.date_of_birth }}</p>
+                    <h2 class="text-3xl font-extrabold text-slate-800">{{ profile.full_name }}</h2>
+                    <p class="text-rose-600 font-semibold flex items-center gap-2 mt-1">
+                        <i class="fas fa-map-marker-alt"></i> {{ profile.district }}, {{ profile.state }}
+                    </p>
                 </div>
 
-                <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Height</p>
-                    <p class="font-semibold text-gray-800">{{ profile.height }} cm</p>
-                </div>
-
-                <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Gender</p>
-                    <p class="font-semibold text-gray-800">{{ profile.gender }}</p>
-                </div>
-
-                <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Religion & Caste</p>
-                    <p class="font-semibold text-gray-800">{{ profile.religion }} ({{ profile.caste }})</p>
-                </div>
-
-                <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Education</p>
-                    <p class="font-semibold text-gray-800">{{ profile.education }}</p>
-                </div>
-
-                <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Profession</p>
-                    <p class="font-semibold text-gray-800">{{ profile.profession }}</p>
-                </div>
-
-                <div>
-                    <p class="text-xs text-gray-400 uppercase font-bold">Location</p>
-                    <p class="font-semibold text-gray-800">{{ profile.district }}, {{ profile.state }}</p>
-                </div>
-            </div>
-
-            <!-- ================= INTEREST BUTTON ================= -->
-            <div class="mt-6">
-                {% if logged_in_profile %}
-                    {% if profile in logged_in_profile.interested_profiles.all %}
-                        <!-- Already interested → tick mark -->
-                        <span class="bg-green-600 text-white px-6 py-2 rounded-xl font-bold">
-                            ✔ Interested
+                <div id="interest-container">
+                    {% if is_interested %}
+                        <span class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 px-6 py-3 rounded-full font-bold border border-emerald-200">
+                            <i class="fas fa-check-circle"></i> Interested
                         </span>
-                    {% else %}
-                        <!-- Not yet interested → button -->
-                        <form method="post" action="{% url 'mark_interested' profile.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="bg-rose-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-rose-700 transition">
-                                Interested
-                            </button>
-                        </form>
+                    {% elif logged_in_profile and logged_in_profile.id != profile.id %}
+                        <button id="interest-btn"
+                                data-url="{% url 'accounts:mark_interested' profile.id %}"
+                                class="interest-btn bg-rose-600 text-white px-8 py-3 rounded-full font-bold hover:bg-rose-700 shadow-lg transition-all flex items-center gap-2">
+                            <i class="fas fa-heart"></i> Express Interest
+                        </button>
                     {% endif %}
-                {% else %}
-                    <span class="text-gray-400">Login to mark Interested</span>
-                {% endif %}
+                </div>
             </div>
 
-            <!-- BACK LINK -->
-            <div class="mt-6">
-                <a href="{% url 'dashboard' %}" class="text-rose-600 font-bold hover:underline">&larr; Back to Dashboard</a>
+            <hr class="mb-6 border-slate-100">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 text-slate-700 mb-8">
+                <div><span class="text-slate-400 font-medium block text-xs uppercase tracking-wider">Age / DOB</span> {{ profile.date_of_birth }}</div>
+                <div><span class="text-slate-400 font-medium block text-xs uppercase tracking-wider">Height</span> {{ profile.height_cm }} cm</div>
+                <div><span class="text-slate-400 font-medium block text-xs uppercase tracking-wider">Religion</span> {{ profile.religion }}</div>
+                <div><span class="text-slate-400 font-medium block text-xs uppercase tracking-wider">Caste</span> {{ profile.caste }}</div>
+                <div><span class="text-slate-400 font-medium block text-xs uppercase tracking-wider">Education</span> {{ profile.education }}</div>
+                <div><span class="text-slate-400 font-medium block text-xs uppercase tracking-wider">Profession</span> {{ profile.profession }}</div>
+            </div>
+
+            {% if partner_match %}
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 mb-6">
+                <h3 class="font-bold mb-3 text-slate-800 text-sm uppercase tracking-widest">Partner Match Analysis</h3>
+                <ul class="grid grid-cols-2 gap-3 text-sm">
+                    {% for key, value in partner_match.items %}
+                        <li class="flex items-center gap-2">
+                            {% if value %}
+                                <i class="fas fa-check-circle text-emerald-500"></i>
+                            {% else %}
+                                <i class="fas fa-times-circle text-slate-300"></i>
+                            {% endif %}
+                            <span class="{% if not value %}text-slate-400{% endif %}">{{ key }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="relative">
+                <i class="fas fa-quote-left text-slate-200 text-4xl absolute -top-2 -left-2"></i>
+                <div class="relative z-10 pl-6 italic text-slate-600 leading-relaxed">
+                    {{ profile.bio|default:'No bio provided by this user.' }}
+                </div>
+            </div>
+
+            <div class="mt-auto pt-8">
+                <a href="{% url 'accounts:dashboard' %}"
+                   class="inline-flex items-center gap-2 text-slate-400 hover:text-rose-600 font-bold transition">
+                   <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
             </div>
 
         </div>
     </div>
-</div>
+</main>
+
+<script>
+/**
+ * Utility to get CSRF token from cookies
+ */
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('interest-btn');
+    const container = document.getElementById('interest-container');
+
+    if (!btn) return;
+
+    btn.addEventListener('click', function() {
+        // Get dynamic URL from the data-url attribute
+        const url = this.getAttribute('data-url');
+
+        // 1. UI Feedback: Loading State
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+        // 2. Perform Ajax Request
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // 3. Success State: Replace button with Badge
+                container.innerHTML = `
+                    <span class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 px-6 py-3 rounded-full font-bold border border-emerald-200 animate-pulse">
+                        <i class="fas fa-check-circle"></i> Interested
+                    </span>
+                `;
+            } else {
+                throw new Error(data.message || "Failed to express interest");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert(error.message || "Something went wrong. Please try again.");
+            
+            // Reset button if failed
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-heart"></i> Express Interest';
+        });
+    });
+});
+</script>
 
 </body>
 </html>

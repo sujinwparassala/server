@@ -1,153 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ profile.full_name|default:"User" }} | Dashboard</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.full_name|default:"User" }} | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .custom-scroll::-webkit-scrollbar { height: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #e11d48; border-radius: 10px; }
+        .bio-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .profile-gradient { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+    </style>
 </head>
+<body class="min-h-screen text-slate-900">
 
-<body class="bg-slate-50 min-h-screen">
-
-<!-- ================= NAVBAR ================= -->
-<nav class="bg-white shadow-md p-4 mb-6">
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-
-        <!-- LEFT : TITLE -->
-        <h1 class="text-2xl font-bold text-rose-600">
-            Cityvilla Matrimony <span class="text-gray-400 text-sm">Dashboard</span>
-        </h1>
-
-        <!-- RIGHT : ICONS -->
-        <div class="flex items-center gap-6 text-gray-600 text-xl">
-            <!-- HOME ICON -->
-            <a href="{% url 'index' %}" class="hover:text-rose-600" title="Home">
-                <i class="fas fa-home"></i>
-            </a>
-
-            <!-- NOTIFICATION ICON -->
-            <a href="#" class="hover:text-rose-600 relative" title="Notifications">
-                <i class="fas fa-bell"></i>
-                <span class="absolute -top-1 -right-1 bg-rose-500 w-2 h-2 rounded-full"></span>
-            </a>
-
-            <!-- LOGOUT -->
-            <a href="/logout/" class="hover:text-rose-600" title="Logout">
-                <i class="fas fa-sign-out-alt"></i>
-            </a>
-        </div>
-    </div>
-</nav>
-
-<!-- ================= PAGE CONTENT ================= -->
-<div class="max-w-7xl mx-auto p-4">
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-    <!-- ================= LEFT SIDE (LOGGED-IN USER) ================= -->
-    <div class="lg:col-span-1">
-        <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col border">
-
-            <!-- USER PHOTO -->
-            <div class="h-80 bg-slate-100">
-                {% if profile.photo %}
-                    <img src="{{ profile.photo.url }}" class="w-full h-full object-cover">
-                {% else %}
-                    <div class="w-full h-full flex items-center justify-center text-gray-300">
-                        <i class="fas fa-user text-7xl"></i>
-                    </div>
-                {% endif %}
+    <nav class="glass sticky top-0 z-50 border-b border-slate-200 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-rose-600 p-2 rounded-xl text-white shadow-lg">
+                    <i class="fas fa-heart-circle-check text-xl"></i>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900 uppercase">
+                    Cityvilla <span class="text-rose-600">Matrimony</span>
+                </h1>
             </div>
-
-            <!-- USER DETAILS -->
-            <div class="p-8">
-                <h2 class="text-2xl font-bold mb-4">{{ profile.full_name }}</h2>
-                <p><b>DOB:</b> {{ profile.date_of_birth }}</p>
-                <p><b>Gender:</b> {{ profile.gender }}</p>
-                <p><b>Location:</b> {{ profile.district }}, {{ profile.state }}</p>
-
-                <a href="{% url 'edit_profile' %}" class="block mt-6 text-center bg-rose-600 text-white py-2 rounded-xl font-bold">
-                    Edit Profile
+            
+            <div class="flex items-center gap-6">
+                <a href="#" onclick="confirmHome(event)" class="text-slate-500 hover:text-rose-600 transition"><i class="fas fa-home text-lg"></i></a>
+                
+                <a href="{% url 'matrimony:matrimony_notification' %}" class="relative text-slate-500 hover:text-rose-600 transition">
+                    <i class="fas fa-bell text-lg"></i>
+                    {% if unread_notifications_count %}
+                    <span class="absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] w-5 h-5 flex items-center justify-center rounded-full font-bold border-2 border-white">
+                        {{ unread_notifications_count }}
+                    </span>
+                    {% endif %}
                 </a>
+
+                <a href="{% url 'matrimony:chat_list' %}" class="relative text-slate-500 hover:text-rose-600 transition">
+                    <i class="fas fa-comments text-lg"></i>
+                    {% if unread_messages_count > 0 %}
+                    <span class="absolute -top-1 -right-1 bg-rose-600 w-2.5 h-2.5 rounded-full border-2 border-white"></span>
+                    {% endif %}
+                </a>
+
+                <div class="h-6 w-[1px] bg-slate-200"></div>
+                <a href="/logout/" class="text-slate-400 hover:text-rose-600 transition"><i class="fas fa-sign-out-alt text-lg"></i></a>
             </div>
         </div>
+    </nav>
+
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-6 mt-6">
+        {% for message in messages %}
+        <div class="p-4 bg-white border-l-4 border-green-500 shadow-sm rounded-r-2xl flex items-center justify-between">
+            <div class="flex items-center gap-3 text-green-700">
+                <i class="fas fa-check-circle"></i>
+                <p class="font-bold text-sm">{{ message }}</p>
+            </div>
+            <button onclick="this.parentElement.remove()" class="text-slate-300 hover:text-slate-500"><i class="fas fa-times"></i></button>
+        </div>
+        {% endfor %}
     </div>
+    {% endif %}
 
-    <!-- ================= RIGHT SIDE (OTHER PROFILES) ================= -->
-    <div class="lg:col-span-2">
-        <div class="bg-white rounded-3xl shadow-xl p-6 border">
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-[2.5rem] shadow-xl border border-slate-100 overflow-hidden sticky top-28">
+                    <div class="h-28 profile-gradient relative"></div>
+                    <div class="px-8 pb-8">
+                        <div class="relative -mt-14 mb-4 text-center">
+                            <div class="inline-block p-1.5 bg-white rounded-[2rem] shadow-2xl">
+                                {% if profile.photo %}
+                                    <img src="{{ profile.photo.url }}" class="w-28 h-28 rounded-[1.8rem] object-cover">
+                                {% else %}
+                                    <div class="w-28 h-28 rounded-[1.8rem] bg-slate-100 flex items-center justify-center text-slate-300 border"><i class="fas fa-user text-4xl"></i></div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="absolute bottom-2 left-1/2 -translate-x-1/2 glass px-3 py-1 rounded-full flex items-center gap-2 border border-white/40">
+                                <span class="w-2 h-2 rounded-full {% if profile.is_online %}bg-green-500 animate-pulse{% else %}bg-slate-400{% endif %}"></span>
+                                <span class="text-slate-900 text-[8px] font-black uppercase">{% if profile.is_online %}Online{% else %}Offline{% endif %}</span>
+                            </div>
+                        </div>
 
-            <!-- 🔹 FILTER BAR -->
-            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <select name="state" class="border rounded-lg p-2">
-                    <option value="">State</option>
-                    {% for s in states %}
-                        <option value="{{ s }}" {% if request.GET.state == s %}selected{% endif %}>{{ s }}</option>
-                    {% endfor %}
-                </select>
+                        <div class="text-center">
+                            <h2 class="text-xl font-extrabold text-slate-900 leading-tight">
+                                {{ profile.full_name }}
+                                {% if profile.is_verified %}<i class="fas fa-check-circle text-blue-500 text-sm ml-1"></i>{% endif %}
+                            </h2>
+                            <p class="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">{{ profile.district|default:"Kerala" }}</p>
+                        </div>
 
-                <select name="district" class="border rounded-lg p-2">
-                    <option value="">District</option>
-                    {% for d in districts %}
-                        <option value="{{ d }}" {% if request.GET.district == d %}selected{% endif %}>{{ d }}</option>
-                    {% endfor %}
-                </select>
-
-                <select name="dob_year" class="border rounded-lg p-2">
-                    <option value="">DOB Year</option>
-                    {% for y in dob_years %}
-                        <option value="{{ y.year }}" {% if request.GET.dob_year == y.year|stringformat:"s" %}selected{% endif %}>
-                            {{ y.year }}
-                        </option>
-                    {% endfor %}
-                </select>
-
-                <button type="submit" class="bg-rose-600 text-white rounded-lg font-bold">Filter</button>
-            </form>
-
-            <!-- ================= MATCH CARDS ================= -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {% for p in profiles %}
-                <div class="border rounded-2xl overflow-hidden hover:shadow-lg">
-
-                    <!-- PROFILE IMAGE (CLICKABLE) -->
-                    <div class="h-48 bg-gray-100">
-                        {% if p.photo %}
-                            <a href="{% url 'profile_detail' p.id %}">
-                                <img src="{{ p.photo.url }}" class="w-full h-full object-cover hover:opacity-90 transition">
-                            </a>
-                        {% else %}
-                            <a href="{% url 'profile_detail' p.id %}">
-                                <div class="w-full h-full flex items-center justify-center text-gray-300 hover:bg-gray-100 transition">
-                                    <i class="fas fa-user text-5xl"></i>
+                        <div class="mt-6">
+                            {% if profile.is_verified %}
+                                <div class="bg-blue-50 border border-blue-100 p-3 rounded-2xl flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs shadow-lg">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] font-black text-blue-700 uppercase tracking-tighter leading-none">Verified Member</p>
+                                        <p class="text-[9px] text-blue-500 font-bold">Identity Secured</p>
+                                    </div>
                                 </div>
-                            </a>
-                        {% endif %}
-                    </div>
+                            {% else %}
+                                <a href="{% url 'accounts:upload_documents' %}" class="bg-amber-50 border border-amber-100 p-3 rounded-2xl flex items-center gap-3 hover:bg-amber-100 transition group">
+                                    <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white text-xs group-hover:scale-110 transition">
+                                        <i class="fas fa-id-card"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] font-black text-amber-700 uppercase tracking-tighter leading-none">Verify Now</p>
+                                        <p class="text-[9px] text-amber-500 font-bold">Get Blue Tick</p>
+                                    </div>
+                                </a>
+                            {% endif %}
+                        </div>
 
-                    <!-- PROFILE DETAILS -->
-                    <div class="p-4 space-y-1">
-                        <h4 class="font-bold text-lg">{{ p.full_name }}</h4>
-                        <p class="text-sm text-gray-600">
-                            <i class="fas fa-birthday-cake text-rose-500"></i>
-                            {{ p.date_of_birth }}
-                        </p>
-                        <p class="text-sm text-gray-600">
-                            <i class="fas fa-map-marker-alt text-rose-500"></i>
-                            {{ p.district }}, {{ p.state }}
-                        </p>
+                        <div class="grid grid-cols-2 gap-3 mt-6 pt-6 border-t border-slate-50">
+                            <div class="text-center p-3 bg-slate-50 rounded-2xl">
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Matches</p>
+                                <p class="text-lg font-black text-slate-900">{{ page_obj.paginator.count }}</p>
+                            </div>
+                            <div class="text-center p-3 bg-rose-50 rounded-2xl">
+                                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-tighter">Interested</p>
+                                <p class="text-lg font-black text-rose-600">{{ int_page_obj.paginator.count }}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 space-y-3 px-1">
+                            <div class="flex justify-between text-xs"><span class="text-slate-400 font-semibold">Profession</span><span class="text-slate-900 font-bold">{{ profile.profession|default:"-" }}</span></div>
+                            <div class="flex justify-between text-xs"><span class="text-slate-400 font-semibold">Religion</span><span class="text-slate-900 font-bold">{{ profile.religion|default:"-" }}</span></div>
+                            <div class="flex justify-between text-xs"><span class="text-slate-400 font-semibold">Contact</span><span class="text-rose-600 font-bold">{{ profile.mobile|default:"Not Shared" }}</span></div>
+                        </div>
+
+                        <a href="{% url 'accounts:edit_profile' %}" class="block mt-8 w-full py-4 bg-slate-900 text-white rounded-2xl text-[11px] font-black text-center hover:bg-rose-600 transition shadow-xl">
+                            EDIT MY PROFILE
+                        </a>
                     </div>
                 </div>
-                {% empty %}
-                <p>No matches found</p>
-                {% endfor %}
             </div>
 
+            <div class="lg:col-span-9 space-y-8">
+                
+                <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100">
+                    <form method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">District</label>
+                            <select name="district" class="w-full p-4 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-rose-500">
+                                <option value="">All Districts</option>
+                                {% for d in districts %}<option value="{{ d }}" {% if request.GET.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Year of Birth</label>
+                            <select name="dob_year" class="w-full p-4 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-rose-500">
+                                <option value="">Any Year</option>
+                                {% for year in dob_years %}<option value="{{ year.year }}" {% if request.GET.dob_year == year.year|stringformat:"i" %}selected{% endif %}>{{ year.year }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full bg-rose-600 text-white p-4 rounded-2xl font-black text-xs hover:bg-slate-900 transition shadow-lg shadow-rose-100">
+                                APPLY FILTERS & REFRESH
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-8 px-4">
+                        <h3 class="text-xl font-black text-slate-900">Partner Matches</h3>
+                        <div class="h-[1px] flex-1 bg-slate-100 mx-6"></div>
+                        <span class="bg-slate-900 text-white text-[10px] font-black px-5 py-2 rounded-full uppercase">Count: {{ page_obj.paginator.count }}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {% for p in profiles %}
+                        <div class="group bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300">
+                            <div class="h-60 bg-slate-50 relative overflow-hidden">
+                                <a href="{% url 'accounts:profile_detail' p.id %}">
+                                    {% if p.photo %}<img src="{{ p.photo.url }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                                    {% else %}<div class="w-full h-full flex items-center justify-center text-slate-200"><i class="fas fa-camera text-4xl"></i></div>{% endif %}
+                                </a>
+                                
+                                <div class="absolute top-4 right-4 glass px-3 py-1 rounded-full flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full {% if p.is_online %}bg-green-500 animate-pulse{% else %}bg-slate-300{% endif %}"></span>
+                                    <span class="text-[9px] font-black text-slate-900 uppercase">{% if p.is_online %}Online{% else %}Offline{% endif %}</span>
+                                </div>
+                                
+                                <div class="absolute bottom-4 left-4 bg-rose-600 text-white text-[10px] font-black px-4 py-1 rounded-xl shadow-lg">
+                                    {{ p.age }} YRS
+                                </div>
+                            </div>
+                            
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-1">
+                                    <h4 class="font-black text-slate-800 truncate text-lg leading-tight">{{ p.full_name }}</h4>
+                                    {% if p.is_verified %}<i class="fas fa-check-circle text-blue-500 text-xs"></i>{% endif %}
+                                </div>
+                                <p class="text-xs font-bold text-slate-400 mb-5">{{ p.district }} • {{ p.profession|default:"Member" }}</p>
+                                
+                                <div class="flex gap-2 pt-4 border-t border-slate-50">
+                                    <a href="{% url 'accounts:profile_detail' p.id %}" class="flex-1 text-center py-3 bg-slate-50 text-slate-900 rounded-xl text-[10px] font-black hover:bg-slate-100 transition border border-slate-100">DETAILS</a>
+                                    <a href="#" class="bg-rose-600 text-white px-4 py-2 rounded-xl">
+    <i class="fas fa-comments"></i> Chat Now
+</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if page_obj.paginator.num_pages > 1 %}
+                    <div class="flex justify-center mt-12">
+                        <nav class="flex items-center gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
+                            {% if page_obj.has_previous %}
+                                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.district %}&district={{ request.GET.district }}{% endif %}" class="px-5 py-2 bg-slate-50 rounded-xl text-xs font-black text-slate-400">PREV</a>
+                            {% endif %}
+                            <span class="px-6 py-2 bg-rose-600 text-white rounded-xl text-sm font-black">{{ page_obj.number }}</span>
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.district %}&district={{ request.GET.district }}{% endif %}" class="px-5 py-2 bg-slate-50 rounded-xl text-xs font-black text-slate-400">NEXT</a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="bg-white rounded-[3rem] shadow-xl p-8 border border-slate-100 overflow-hidden">
+                    <div class="flex justify-between items-center mb-8 border-b border-slate-50 pb-4">
+                        <h3 class="text-lg font-black text-slate-900 uppercase tracking-tighter">Who's Interested</h3>
+                        <span class="bg-blue-100 text-blue-600 px-5 py-1.5 rounded-full text-xs font-black uppercase tracking-tighter">Count: {{ int_page_obj.paginator.count }}</span>
+                    </div>
+
+                    <div id="interestScroll" class="custom-scroll flex gap-8 overflow-x-auto pb-6 snap-x">
+                        {% for ip in interested_profiles %}
+                        <div class="min-w-[150px] max-w-[150px] snap-start group text-center">
+                            <div class="w-24 h-24 rounded-[2.5rem] mx-auto overflow-hidden border-4 border-white shadow-lg group-hover:border-rose-500 transition-all duration-300 mb-3">
+                                <a href="{% url 'accounts:profile_detail' ip.id %}">
+                                    {% if ip.photo %}<img src="{{ ip.photo.url }}" class="w-full h-full object-cover">
+                                    {% else %}<div class="w-full h-full bg-slate-50 flex items-center justify-center text-slate-300 font-black">?</div>{% endif %}
+                                </a>
+                            </div>
+                            <h4 class="font-black text-slate-800 truncate text-[11px] uppercase tracking-tighter leading-none">{{ ip.full_name }}</h4>
+                            <p class="text-[9px] font-bold text-slate-400 mt-1">{{ ip.district }}</p>
+                        </div>
+                        {% empty %}
+                        <div class="w-full text-center py-10 text-slate-300 italic font-medium">New interests will appear here...</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
         </div>
-    </div>
+    </main>
 
-</div>
-</div>
+    <script>
+        // Interest Section Auto Scroll
+        const scrollContainer = document.getElementById('interestScroll');
+        let isPaused = false;
+        function scrollTick() {
+            if (!isPaused && scrollContainer && scrollContainer.scrollWidth > scrollContainer.clientWidth) {
+                scrollContainer.scrollLeft += 0.8;
+                if (scrollContainer.scrollLeft >= (scrollContainer.scrollWidth - scrollContainer.clientWidth)) {
+                    scrollContainer.scrollLeft = 0;
+                }
+            }
+        }
+        setInterval(scrollTick, 35);
+        scrollContainer?.addEventListener('mouseenter', () => isPaused = true);
+        scrollContainer?.addEventListener('mouseleave', () => isPaused = false);
 
+        function confirmHome(event) {
+            event.preventDefault();
+            if (confirm("Return to main page? Your filters will be reset.")) {
+                window.location.href = "/";
+            }
+        }
+    </script>
 </body>
 </html>
